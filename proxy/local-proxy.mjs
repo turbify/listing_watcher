@@ -21,12 +21,22 @@ import path from "node:path";
 const PORT = Number(process.env.PORT || 8787);
 const KEY = process.env.KEY || "";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-// pliki serwowane bez parametru url (tylko ta lista, nic więcej z dysku)
-const STATIC_FILES = {
-  "/": ["index.html", "text/html; charset=utf-8"],
-  "/index.html": ["index.html", "text/html; charset=utf-8"],
-  "/proxy/cloudflare-worker.js": ["proxy/cloudflare-worker.js", "text/javascript; charset=utf-8"], // „Kopiuj kod workera”
-};
+// Pliki aplikacji serwowane bez parametru url: index.html, foldery css/ js/ img/ i kod workera (dla „Kopiuj kod workera”).
+// Nic więcej z dysku nie jest udostępniane.
+const STATIC_DIRS = ["css", "js", "img"];
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml" };
+
+/** Ścieżka pliku względem katalogu aplikacji albo null, gdy nie wolno go serwować. */
+function staticFile(pathname) {
+  if (pathname === "/" || pathname === "/index.html") return "index.html";
+  if (pathname === "/proxy/cloudflare-worker.js") return "proxy/cloudflare-worker.js";
+  let rel;
+  try { rel = decodeURIComponent(pathname).replace(/^\/+/, ""); } catch { return null; }
+  if (/\.\.|\\|\0/.test(rel) || !STATIC_DIRS.includes(rel.split("/")[0]) || !TYPES[path.extname(rel)]) return null;
+  const abs = path.resolve(ROOT, rel);
+  return abs.startsWith(path.resolve(ROOT) + path.sep) ? rel : null;
+}
 
 // Portale z ogłoszeniami (razem z subdomenami, np. poznan.lento.pl). Proxy nie pobierze niczego spoza tej listy.
 const ALLOWED_DOMAINS = ["olx.pl", "otodom.pl", "domiporta.pl", "gethome.pl", "nieruchomosci-online.pl",
@@ -65,12 +75,12 @@ const server = http.createServer(async (req, res) => {
 
   // bez parametru url: serwuj aplikację (i kod workera dla przycisku „Kopiuj kod workera”)
   if (!reqUrl.searchParams.has("url")) {
-    const file = STATIC_FILES[reqUrl.pathname];
+    const file = staticFile(reqUrl.pathname);
     if (!file) return send(res, 404, "Not found");
     try {
-      return send(res, 200, await readFile(path.join(ROOT, file[0])), { "Content-Type": file[1], "Cache-Control": "no-store" });
+      return send(res, 200, await readFile(path.join(ROOT, file)), { "Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-store" });
     } catch (e) {
-      return send(res, 500, `Nie mogę odczytać ${file[0]}: ${e.message}`);
+      return send(res, e.code === "ENOENT" ? 404 : 500, `Nie mogę odczytać ${file}: ${e.message}`);
     }
   }
 

@@ -1,0 +1,45 @@
+/* Okienka: „Jak ustawić proxy” i „Obsługiwane strony”. */
+
+dialog.modal { width: min(680px, calc(100vw - 24px)); max-height: min(88vh, 920px); padding: 0; border: 0; border-radius: 28px;
+               background: #fffdf8; color: var(--text); box-shadow: 0 30px 80px -20px rgba(40, 34, 14, .38); }
+dialog.modal::backdrop { background: rgba(40, 36, 24, .28); backdrop-filter: blur(4px); }
+.modal-body { position: relative; padding: 28px 30px 24px; }
+.modal-close { position: absolute; top: 18px; right: 18px; }
+.modal h2 { font-size: 24px; letter-spacing: -.025em; margin: 0 52px 8px 0; }
+.modal .lead { color: var(--text-2); margin: 0 0 18px; line-height: 1.6; }
+.modal .note { background: var(--yellow-soft); border: 1px solid var(--yellow-line); color: var(--text-2);
+               padding: 10px 14px; border-radius: 14px; font-size: 13.5px; margin: 14px 0; }
+.modal-foot { justify-content: flex-end; }
+
+/* sekcje z wariantami (Cloudflare / lokalnie) */
+.option { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; }
+.option-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.option h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.option-head .pill { padding: 3px 10px; font-size: 12px; }
+.option > .meta { margin: 4px 0 0; }
+
+/* ponumerowane kroki */
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
+.steps > li { counter-increment: step; position: relative; padding-left: 38px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
+                      background: var(--green-soft); color: var(--green-ink); font-weight: 700; font-size: 13px;
+                      display: grid; place-items: center; }
+.steps b { color: var(--text); font-weight: 650; }
+.steps .row { margin-top: 8px; }
+#gen-key-out { user-select: all; word-break: break-all; }
+
+/* lista portali */
+.portals { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.portals li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+.portal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.portal-head a { margin-left: auto; font-size: 13px; font-weight: 600; }
+.portals .meta { display: block; margin-top: 2px; }
+.portals .meta:empty { display: none; }
+.portals .pill { padding: 2px 9px; font-size: 11.5px; }
+
+@media (max-width: 640px) {
+  .modal-body { padding: 22px 18px 18px; }
+  .modal h2 { font-size: 21px; }
+  .option { padding: 16px 14px; }
+  .steps > li { padding-left: 34px; }
+}

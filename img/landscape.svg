@@ -1,0 +1,116 @@
+<!-- Tło strony: akwarelowy pejzaż. Kształty wzgórz dostają filtry: nierówne krawędzie (turbulencja + przemieszczenie),
+     ziarno pigmentu, ciemniejszy brzeg plamy jak w akwareli i fakturę papieru na wierzchu.
+     Siłę tła ustawia opacity w css/layout.css (.landscape). -->
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3ee"/>
+      <stop offset=".38" stop-color="#f7f3e8"/>
+      <stop offset=".62" stop-color="#f6f0df"/>
+      <stop offset="1" stop-color="#f1f0e0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#fbe7a2" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#fbeab4" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#fbeab4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="wc-a" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".007 .02" numOctaves="3" seed="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1.4" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="9" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.25" result="grainA"/>
+      <feComposite in="soft" in2="grainA" operator="in" result="textured"/>
+      <feMorphology in="soft" operator="erode" radius="3" result="inner"/>
+      <feComposite in="soft" in2="inner" operator="out" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation="1.6" result="edgeSoft"/>
+      <feMerge><feMergeNode in="textured"/><feMergeNode in="edgeSoft"/></feMerge>
+    </filter>
+    <filter id="wc-b" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .025" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1.2" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="21" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.25" result="grainA"/>
+      <feComposite in="soft" in2="grainA" operator="in" result="textured"/>
+      <feMorphology in="soft" operator="erode" radius="3" result="inner"/>
+      <feComposite in="soft" in2="inner" operator="out" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation="1.4" result="edgeSoft"/>
+      <feMerge><feMergeNode in="textured"/><feMergeNode in="edgeSoft"/></feMerge>
+    </filter>
+    <filter id="wc-far" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .018" numOctaves="3" seed="13" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="3.2"/>
+    </filter>
+    <filter id="wc-tree" x="-50%" y="-50%" width="200%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1"/>
+    </filter>
+    <filter id="cloud" x="-30%" y="-100%" width="160%" height="300%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .04" numOctaves="2" seed="31" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="40" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="11"/>
+    </filter>
+    <filter id="wash" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".0025 .004" numOctaves="2" seed="17"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .96  0 0 0 0 .89  0 0 0 0 .66  0 0 0 1.1 -.5"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .5 -.17"/>
+    </filter>
+  </defs>
+
+  <!-- niebo, delikatne plamy farby i słońce -->
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" filter="url(#wash)" opacity=".35"/>
+  <circle cx="1220" cy="320" r="300" fill="url(#glow)"/>
+  <circle cx="1220" cy="320" r="62" fill="#f8e29a" opacity=".45" filter="url(#wc-tree)"/>
+
+  <!-- chmury -->
+  <g fill="#fffdf6" filter="url(#cloud)">
+    <ellipse cx="300" cy="175" rx="230" ry="30" opacity=".9"/>
+    <ellipse cx="460" cy="205" rx="150" ry="20" opacity=".8"/>
+    <ellipse cx="1380" cy="150" rx="190" ry="26" opacity=".85"/>
+    <ellipse cx="900" cy="110" rx="120" ry="16" opacity=".6"/>
+  </g>
+
+  <!-- ptaki -->
+  <g fill="none" stroke="#8f9a8c" stroke-width="1.6" stroke-linecap="round" opacity=".45">
+    <path d="M980 236q7-7 14 0q7-7 14 0"/>
+    <path d="M1018 258q5-5 10 0q5-5 10 0"/>
+    <path d="M1046 230q4-4 8 0q4-4 8 0"/>
+  </g>
+
+  <!-- dalekie góry -->
+  <path filter="url(#wc-far)" fill="#d2ddda" opacity=".6"
+        d="M-100 610C40 590 120 540 210 548C290 556 330 590 410 575C500 558 560 500 650 505C740 510 790 560 880 560C960 560 1010 520 1090 515C1180 510 1230 560 1320 555C1400 550 1460 515 1540 520C1600 524 1650 545 1700 550V1000H-100Z"/>
+  <path filter="url(#wc-a)" fill="#cfdfcf" opacity=".55"
+        d="M-100 660C60 630 170 615 300 640C420 662 520 640 640 628C760 616 860 650 980 655C1100 660 1200 620 1320 618C1440 616 1560 650 1700 640V1000H-100Z"/>
+
+  <!-- wzgórza: zieleń, drzewa na grzbiecie, pastelowe żółte pole, pierwszy plan -->
+  <path filter="url(#wc-b)" fill="#d6e8c5" opacity=".85"
+        d="M-100 740C100 690 280 700 440 725C600 750 720 720 880 705C1040 690 1180 720 1320 735C1460 750 1580 720 1700 710V1000H-100Z"/>
+  <g filter="url(#wc-tree)" fill="#b3cea4" opacity=".75">
+    <ellipse cx="352" cy="696" rx="18" ry="24"/>
+    <ellipse cx="378" cy="690" rx="22" ry="30"/>
+    <ellipse cx="404" cy="700" rx="16" ry="22"/>
+    <ellipse cx="815" cy="692" rx="20" ry="26"/>
+    <ellipse cx="1062" cy="681" rx="7" ry="30" fill="#a6c398"/>
+    <ellipse cx="1080" cy="678" rx="8" ry="34" fill="#a6c398"/>
+    <ellipse cx="1098" cy="684" rx="7" ry="28" fill="#a6c398"/>
+    <ellipse cx="1252" cy="707" rx="20" ry="26"/>
+    <ellipse cx="1278" cy="715" rx="15" ry="20"/>
+  </g>
+  <path filter="url(#wc-a)" fill="#f4e8b0" opacity=".7"
+        d="M-100 815C150 785 400 800 650 792C900 784 1100 770 1350 785C1500 794 1600 790 1700 785V1000H-100Z"/>
+  <path filter="url(#wc-b)" fill="#c6ddb8" opacity=".7"
+        d="M-100 880C100 830 300 835 520 870C640 890 700 920 760 1000H-100Z"/>
+  <path filter="url(#wc-a)" fill="#c0d9b2" opacity=".65"
+        d="M600 1000C760 900 980 860 1200 865C1400 870 1560 900 1700 880V1000Z"/>
+
+  <!-- faktura papieru -->
+  <rect width="1600" height="1000" filter="url(#paper)" opacity=".55"/>
+</svg>

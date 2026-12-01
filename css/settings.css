@@ -1,0 +1,22 @@
+/* Zakładka „Ustawienia”: wyszukiwania, pola formularza, pasek zapisu. */
+
+.searches { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.search { display: grid; grid-template-columns: auto 190px 1fr auto; gap: 10px; align-items: center; }
+.field { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+.field label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+label.row { cursor: pointer; font-size: 14px; color: var(--text-2); margin-top: 6px; flex-wrap: nowrap; }
+label.row input[type=checkbox] { flex: none; }
+
+/* przyklejony do dołu ekranu, gdy są niezapisane zmiany */
+.savebar { position: sticky; bottom: 16px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+           width: fit-content; max-width: 100%; padding: 8px; margin: 6px 0 20px; background: rgba(255, 255, 255, .88);
+           backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-lg); }
+#dirty { padding: 0 10px; color: var(--yellow-ink); font-weight: 600; font-size: 13px; }
+#dirty:empty { display: none; }
+
+@media (max-width: 640px) {
+  .search { grid-template-columns: auto 1fr auto; }
+  .search .s-url { grid-column: 1 / -1; }
+  .field { grid-template-columns: 1fr; gap: 4px; }
+  .savebar { border-radius: 22px; }
+}

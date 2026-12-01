@@ -18,7 +18,7 @@ Wklejasz linki z filtrami, a strona sama sprawdza nowe ogłoszenia i oznacza je 
 
 ## Obsługiwane portale
 
-OLX · Otodom · Domiporta · Gethome · Nieruchomości-online · Adresowo · Lento · Gratka · Morizon (eksperymentalnie)
+OLX · Otodom · Domiporta · Gethome · Nieruchomości-online · Adresowo · Lento · Gratka · Morizon
 
 Lista z linkami i uwagami do każdego portalu jest na stronie: **Ustawienia → Wyszukiwania → Obsługiwane strony**.
 

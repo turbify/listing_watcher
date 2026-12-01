@@ -1,0 +1,45 @@
+/* Układ strony: tło z pejzażem, nagłówek z zakładkami, tytuł, karty-panele. */
+
+/* akwarelowy pejzaż (img/landscape.svg), przyklejony do okna;
+   opacity = siła tła: im mniej, tym bardziej pejzaż rozpływa się w kremowym kolorze strony */
+.landscape { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
+             pointer-events: none; user-select: none; will-change: transform; opacity: .25; }
+
+main { max-width: 980px; margin: 0 auto; padding: 22px 20px 72px; }
+
+/* ---------- nagłówek ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+.logo { width: 36px; height: 36px; border-radius: 11px; background: var(--text); color: #fff; display: grid; place-items: center; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, .8); border: 1px solid var(--line);
+        border-radius: 999px; box-shadow: var(--shadow-sm); backdrop-filter: blur(8px); }
+.tabs button { border: 0; background: none; box-shadow: none; padding: 8px 18px; color: var(--text-2); }
+.tabs button:hover { background: var(--field); }
+.tabs button.active { background: var(--green); color: var(--green-ink); }
+.tab-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--yellow); color: var(--yellow-ink);
+             font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; }
+.tab-count:empty { display: none; }
+.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 20px; }
+
+/* ---------- karty-panele (powitanie, sekcje ustawień) ---------- */
+.card { background: rgba(255, 255, 255, .93); border: 1px solid rgba(0, 0, 0, .03); border-radius: var(--r-lg); padding: 22px 24px;
+        margin-bottom: 14px; box-shadow: var(--shadow); }
+.card p { margin: 6px 0; color: var(--text-2); }
+.card.hello { background: linear-gradient(135deg, var(--yellow-soft), #fff 50%, var(--green-soft)); padding: 30px; }
+.card.hello h2 { font-size: 26px; letter-spacing: -.025em; margin-bottom: 8px; }
+.card.hello .row { margin-top: 18px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.card-head h2 { margin: 0; }
+
+@media (max-width: 640px) {
+  main { padding: 16px 14px 64px; }
+  .top { margin-bottom: 20px; }
+  h1 { font-size: 30px; }
+  .hero { margin-bottom: 16px; }
+  .card { padding: 18px; }
+  .card.hello { padding: 22px; }
+  /* na wąskim ekranie zakładki zajmują cały wiersz, logo jest zbędne */
+  .brand { display: none; }
+  .tabs { flex: 1; }
+  .tabs button { flex: 1 1 0; padding: 8px 4px; font-size: 13px; gap: 5px; }
+}
