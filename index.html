@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Mieszkania</title>
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --text:#1d1d1b; --muted:#6f6f68; --line:#e4e4df; --accent:#2f6fde; --new:#e8f0ff;
+          --err-bg:#fde8e8; --err:#8a1c1c; --ok:#1f7a3a; --thumb:#ecece8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151515; --card:#1f1f1f; --text:#ececec; --muted:#9a9a9a; --line:#2e2e2e; --accent:#6d9cff; --new:#1c2840;
+            --err-bg:#3a1d1d; --err:#ffb4b4; --ok:#7fd59a; --thumb:#2a2a2a; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 64px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  h1 { font-size:22px; margin:0; }
+  h2 { font-size:16px; margin:0 0 4px; }
+  .meta, .hint { color:var(--muted); font-size:13px; }
+  .hint { margin:2px 0 10px; }
+  a { color:var(--accent); }
+  .tabs { display:flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .tabs button { border:0; background:none; padding:6px 14px; border-radius:7px; }
+  .tabs button.active { background:var(--accent); color:#fff; }
+  button, select, input { font:inherit; color:var(--text); }
+  button, select { padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:#c62828; }
+  input[type=text], input[type=url], input[type=password] { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .status { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .bar .grow { flex:1; }
+  .err { background:var(--err-bg); color:var(--err); padding:9px 12px; border-radius:8px; margin-bottom:8px; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .card p { margin:6px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+
+  ul.ads { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .ad { position:relative; }
+  .ad > a { display:grid; grid-template-columns:120px minmax(0,1fr) auto; grid-template-areas:"thumb body price";
+            gap:12px; padding:10px; background:var(--card); border:1px solid var(--line);
+            border-radius:12px; text-decoration:none; color:inherit; }
+  .ad > a:hover { border-color:var(--accent); }
+  .ad.new > a { background:var(--new); border-color:var(--accent); }
+  .ad.seen > a { opacity:.55; }
+  .thumb { grid-area:thumb; width:120px; height:84px; border-radius:8px; background:var(--thumb); overflow:hidden; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .body { grid-area:body; min-width:0; }
+  .title { font-weight:550; overflow-wrap:anywhere; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; color:#fff; background:var(--accent); border-radius:4px; padding:1px 6px; margin-right:6px; vertical-align:2px; }
+  .facts { font-size:13px; margin-top:2px; }
+  .sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .price { grid-area:price; text-align:right; font-weight:650; white-space:nowrap; padding-bottom:30px; }
+  .price small { display:block; font-weight:400; color:var(--muted); font-size:12px; }
+  .actions { position:absolute; right:8px; bottom:8px; display:flex; gap:4px; }
+  .actions button { padding:2px 8px; font-size:13px; line-height:1.4; border-radius:6px; }
+  .empty { color:var(--muted); text-align:center; padding:40px 0; }
+
+  .searches { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+  .search { display:grid; grid-template-columns:auto 180px 1fr auto; gap:8px; align-items:center; }
+  .field { display:grid; grid-template-columns:150px 1fr; gap:8px; align-items:center; margin-bottom:8px; }
+  .field label { font-size:14px; }
+  .note { font-size:13px; padding:8px 10px; border-radius:8px; margin-top:8px; background:var(--bg); }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px;
+           border-radius:10px; font-size:14px; box-shadow:0 4px 18px rgba(0,0,0,.25); max-width:min(92vw,560px); z-index:10; }
+  #toast.bad { background:#a32020; }
+
+  @media (max-width: 600px) {
+    .ad > a { grid-template-columns:88px minmax(0,1fr); grid-template-areas:"thumb body" "thumb price"; gap:4px 10px; }
+    .thumb { width:88px; height:72px; }
+    .price { text-align:left; padding-bottom:0; padding-right:90px; min-height:28px; }
+    .search { grid-template-columns:auto 1fr auto; }
+    .search .s-url { grid-column:1 / -1; }
+    .field { grid-template-columns:1fr; gap:4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mieszkania <span id="count" class="meta"></span></h1>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="list" class="active">Ogłoszenia</button>
+      <button type="button" role="tab" data-tab="settings">Ustawienia</button>
+    </nav>
+  </header>
+
+  <!-- ================= OGŁOSZENIA ================= -->
+  <section id="tab-list">
+    <div id="welcome" class="card" hidden>
+      <h2>Witaj!</h2>
+      <p>Ta strona niczego nie przechowuje na serwerze. Konfiguracja, lista ogłoszeń i to, co już przejrzałeś,
+         zapisują się <b>tylko w tej przeglądarce</b>. Inne osoby odwiedzające stronę widzą pustą aplikację.</p>
+      <p>Ogłoszenia są sprawdzane, <b>gdy ta strona jest otwarta</b> (także w karcie w tle).</p>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="primary" data-action="import">Wczytaj plik konfiguracji</button>
+        <button type="button" data-action="goto-settings">Skonfiguruj ręcznie</button>
+      </div>
+    </div>
+    <div id="needs-proxy" class="card" hidden>
+      <h2>Brakuje proxy</h2>
+      <p>OLX i Otodom nie pozwalają przeglądarce pobierać swoich stron bezpośrednio z innej domeny, dlatego strona korzysta
+         z Twojego prywatnego proxy (darmowy Cloudflare Worker albo lokalny skrypt Node).</p>
+      <div class="row"><button type="button" class="primary" data-action="goto-settings">Ustaw proxy</button></div>
+    </div>
+
+    <div id="main-ui" hidden>
+      <div class="status">
+        <span class="meta" id="status"></span>
+        <button type="button" id="check">Sprawdź teraz</button>
+      </div>
+      <div id="errors"></div>
+      <div class="bar">
+        <select id="filter" aria-label="Wyszukiwanie"></select>
+        <select id="mode" aria-label="Widok">
+          <option value="all">Wszystkie</option>
+          <option value="new">Tylko nowe</option>
+          <option value="unseen">Nieprzejrzane</option>
+          <option value="hidden">Ukryte</option>
+        </select>
+        <span class="grow"></span>
+        <button type="button" class="primary" id="ack">Oznacz wszystkie jako przejrzane</button>
+      </div>
+      <ul class="ads" id="list"></ul>
+    </div>
+  </section>
+
+  <!-- ================= USTAWIENIA ================= -->
+  <section id="tab-settings" hidden>
+    <div class="card">
+      <h2>Wyszukiwania</h2>
+      <p class="hint">Ustaw filtry na OLX lub Otodom i skopiuj adres z paska przeglądarki. Sortowanie „od najnowszych” ustawię
+         automatycznie, bez niego nowe ogłoszenia mogą nie trafić na pierwszą stronę wyników.</p>
+      <div class="searches" id="searches"></div>
+      <button type="button" id="add-search">+ Dodaj wyszukiwanie</button>
+    </div>
+
+    <div class="card">
+      <h2>Proxy</h2>
+      <p class="hint">Adres Twojego proxy: <a href="proxy/cloudflare-worker.js" target="_blank" rel="noopener">Cloudflare Worker</a>
+         (instrukcja w pliku) albo lokalne <code>node proxy/local-proxy.mjs</code> → <code>http://localhost:8787</code>.</p>
+      <div class="field"><label for="proxy-url">Adres proxy</label><input type="url" id="proxy-url" placeholder="https://lw-proxy.twoje-konto.workers.dev" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="proxy-key">Klucz (opcjonalnie)</label><input type="password" id="proxy-key" placeholder="ten sam co KEY w workerze" autocomplete="off"></div>
+      <div class="row"><button type="button" id="test-proxy">Testuj proxy</button><span class="meta" id="proxy-result"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Sprawdzanie</h2>
+      <div class="field"><label for="interval">Automatycznie co</label>
+        <select id="interval">
+          <option value="0">wyłączone (tylko ręcznie)</option>
+          <option value="5">5 min</option>
+          <option value="10">10 min</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="60">60 min</option>
+        </select></div>
+      <div class="field"><label for="max-pages">Maks. stron wyników</label>
+        <select id="max-pages">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option>
+        </select></div>
+      <p class="hint">Kolejne strony są pobierane tylko wtedy, gdy cała strona wyników jest nowa (np. po dłuższej przerwie).</p>
+      <label class="row"><input type="checkbox" id="notify"> Powiadomienia przeglądarki o nowych ogłoszeniach</label>
+    </div>
+
+    <div class="row" style="margin-bottom:24px">
+      <button type="button" class="primary" id="save">Zapisz ustawienia</button>
+      <button type="button" id="revert">Cofnij zmiany</button>
+      <span class="meta" id="dirty"></span>
+    </div>
+
+    <div class="card">
+      <h2>Plik konfiguracji</h2>
+      <p class="hint">Konfiguracja nie jest zapisana w repozytorium. Wyeksportuj ją do pliku, żeby przenieść na inne urządzenie
+         albo odtworzyć po wyczyszczeniu przeglądarki. Plik zawiera klucz proxy, więc nie wrzucaj go do publicznego repo.</p>
+      <div class="row">
+        <button type="button" id="export-config">Eksportuj konfigurację</button>
+        <button type="button" id="export-backup">Eksportuj konfigurację + historię</button>
+        <button type="button" data-action="import">Wczytaj z pliku…</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dane w tej przeglądarce</h2>
+      <p class="hint" id="storage-info"></p>
+      <div class="row">
+        <button type="button" id="reset-history">Wyczyść listę i historię</button>
+        <button type="button" class="danger" id="reset-all">Usuń wszystko z tej przeglądarki</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Stałe i pomocnicze
+   ============================================================ */
+const MAX_ADS = 1000;          // ile ogłoszeń trzymać na liście
+const MAX_KNOWN = 20000;       // ile kluczy pamiętać, żeby stare ogłoszenia nie wracały jako „nowe”
+const MAX_SEEN = 5000;
+const FETCH_TIMEOUT = 45000;
+const DAY = 86400000;
+// Ogłoszenie nieznane, ale dodane/odświeżone wcześniej niż (poprzednie sprawdzenie - margines), nie jest „nowe”:
+// portale potrafią przetasować kolejność wyników i wtedy na 1. stronę wpadają starsze ogłoszenia.
+// Margines pokrywa opóźnienie indeksowania wyszukiwarki portalu i różnice zegarów.
+const FRESH_GRACE = 3 * 3600000;
+const SUPPORTED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
+const ROOMS = { ONE: "1 pokój", TWO: "2 pokoje", THREE: "3 pokoje", FOUR: "4 pokoje", FIVE: "5 pokoi", SIX: "6 pokoi",
+                SEVEN: "7 pokoi", EIGHT: "8 pokoi", NINE: "9 pokoi", TEN: "10 pokoi", MORE: "10+ pokoi" };
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtNum = n => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const money = (v, cur) => (v || v === 0) && isFinite(v) ? `${fmtNum(v)} ${!cur || cur === "PLN" ? "zł" : cur}` : "";
+const isOlx = host => /(^|\.)olx\.pl$/.test(host);
+const isOtodom = host => /(^|\.)otodom\.pl$/.test(host);
+
+function ago(ts) {
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (s < 60) return "przed chwilą";
+  if (s < 3600) return Math.floor(s / 60) + " min temu";
+  if (s < DAY / 1000) return Math.floor(s / 3600) + " h temu";
+  const d = Math.floor(s / 86400);
+  return d === 1 ? "wczoraj" : d + " dni temu";
+}
+function fmtDate(ts) {
+  const d = new Date(ts), now = new Date();
+  const opts = { day: "numeric", month: "short" };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString("pl-PL", opts);
+}
+function plural(n, one, few, many) {
+  if (n === 1) return one;
+  const t = n % 10, h = n % 100;
+  return t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+let toastTimer;
+function toast(msg, bad = false) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = bad ? "bad" : "";
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), bad ? 7000 : 3500);
+}
+
+/* ============================================================
+   Pamięć przeglądarki (localStorage)
+   Klucze z prefiksem ścieżki: wszystkie projekty na <login>.github.io dzielą jedno localStorage.
+   ============================================================ */
+const NS = "lw:" + location.pathname.replace(/[^/]*$/, "") + ":";
+const store = {
+  get(k, d) {
+    try { const v = localStorage.getItem(NS + k); return v === null ? d : JSON.parse(v); } catch { return d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; }
+    catch (e) { toast("Nie udało się zapisać w przeglądarce: " + e.message, true); return false; }
+  },
+  del(k) { try { localStorage.removeItem(NS + k); } catch {} },
+};
+
+const DEFAULT_CONFIG = { proxyUrl: "", proxyKey: "", interval: 10, maxPages: 3, notify: false, searches: [] };
+
+function normalizeConfig(c) {
+  c = c && typeof c === "object" ? c : {};
+  const pickNum = (v, allowed, d) => (allowed.includes(Number(v)) ? Number(v) : d);
+  return {
+    proxyUrl: typeof c.proxyUrl === "string" ? c.proxyUrl.trim() : "",
+    proxyKey: typeof c.proxyKey === "string" ? c.proxyKey : "",
+    interval: pickNum(c.interval, [0, 5, 10, 15, 30, 60], DEFAULT_CONFIG.interval),
+    maxPages: pickNum(c.maxPages, [1, 2, 3, 5], DEFAULT_CONFIG.maxPages),
+    notify: !!c.notify,
+    searches: (Array.isArray(c.searches) ? c.searches : [])
+      .filter(s => s && typeof s.url === "string" && s.url.trim())
+      .map(s => ({
+        id: typeof s.id === "string" && s.id ? s.id : uid(),
+        name: String(s.name || "").trim() || autoName(s.url),
+        url: s.url.trim(),
+        enabled: s.enabled !== false,
+      })),
+  };
+}
+
+function normalizeState(s) {
+  s = s && typeof s === "object" ? s : {};
+  const arr = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
+  const obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  return {
+    lastAck: Number(s.lastAck) || 0,
+    lastCheck: Number(s.lastCheck) || 0,
+    seen: arr(s.seen),
+    hidden: arr(s.hidden),
+    known: arr(s.known),
+    checked: obj(s.checked),   // adres wyszukiwania -> czas ostatniego udanego sprawdzenia
+    errors: obj(s.errors),
+  };
+}
+
+let config, state, ads, seen, hidden, known;
+
+function loadAll() {
+  config = normalizeConfig(store.get("config", null));
+  state = normalizeState(store.get("state", null));
+  ads = (store.get("ads", []) || []).filter(a => a && typeof a.key === "string");
+  seen = new Set(state.seen);
+  hidden = new Set(state.hidden);
+  known = new Set(state.known);
+}
+
+function saveState() {
+  state.seen = [...seen].slice(-MAX_SEEN);
+  state.hidden = [...hidden].slice(-MAX_SEEN);
+  state.known = [...known].slice(-MAX_KNOWN);
+  return store.set("state", state);
+}
+
+function sortAds() {
+  ads.sort((a, b) => (b.firstSeen || 0) - (a.firstSeen || 0) || (b.created || 0) - (a.created || 0));
+}
+
+function saveAds() {
+  sortAds();
+  if (ads.length > MAX_ADS) ads = ads.slice(0, MAX_ADS);
+  return store.set("ads", ads);
+}
+
+const hasSearches = () => config.searches.some(s => s.enabled);
+const proxyBase = () => config.proxyUrl || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : "");
+const ready = () => hasSearches() && !!proxyBase();
+
+/* ============================================================
+   Adresy wyszukiwań
+   ============================================================ */
+function autoName(url) {
+  try {
+    const u = new URL(url);
+    const portal = isOtodom(u.hostname) ? "Otodom" : isOlx(u.hostname) ? "OLX" : u.hostname;
+    const parts = u.pathname.split("/").filter(Boolean);
+    const last = parts.filter(p => !/^(pl|wyniki|d|nieruchomosci)$/.test(p)).pop() || "";
+    return `${portal} ${decodeURIComponent(last)}`.trim();
+  } catch { return "Wyszukiwanie"; }
+}
+
+/** Sprawdza adres wyszukiwania i wymusza sortowanie od najnowszych. Zwraca {url, error, changed}. */
+function prepareSearchUrl(raw) {
+  let u;
+  try { u = new URL(raw.trim()); } catch { return { error: "to nie jest poprawny adres" }; }
+  if (u.protocol !== "https:" || !SUPPORTED_HOSTS.includes(u.hostname)) return { error: "obsługiwane są tylko adresy https://www.olx.pl i https://www.otodom.pl" };
+  let changed = false;
+  if (u.searchParams.has("page")) { u.searchParams.delete("page"); changed = true; }
+  if (isOlx(u.hostname) && u.searchParams.get("search[order]") !== "created_at:desc") {
+    u.searchParams.set("search[order]", "created_at:desc"); changed = true;
+  }
+  if (isOtodom(u.hostname) && (u.searchParams.get("by") !== "LATEST" || u.searchParams.get("direction") !== "DESC")) {
+    u.searchParams.set("by", "LATEST"); u.searchParams.set("direction", "DESC"); changed = true;
+  }
+  return { url: changed ? u.toString() : raw.trim(), changed };
+}
+
+function pageUrl(url, page) {
+  if (page <= 1) return url; // OLX przekierowuje ?page=1, więc pierwszej strony nie numerujemy
+  const u = new URL(url);
+  u.searchParams.set("page", page);
+  return u.toString();
+}
+
+/* ============================================================
+   Pobieranie przez proxy
+   ============================================================ */
+function proxied(target, base = proxyBase(), key = config.proxyKey) {
+  const u = new URL(base.replace(/\/*$/, "/"));
+  u.searchParams.set("url", target);
+  if (key) u.searchParams.set("key", key);
+  return u.toString();
+}
+
+async function fetchViaProxy(target, base, key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT);
+  let r;
+  try {
+    r = await fetch(proxied(target, base, key), { cache: "no-store", signal: ctrl.signal, referrerPolicy: "no-referrer" });
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("przekroczono czas oczekiwania (45 s)");
+    throw new Error("brak połączenia z proxy, sprawdź adres w Ustawieniach");
+  } finally {
+    clearTimeout(timer);
+  }
+  const body = await r.text();
+  if (r.headers.get("X-Proxy-Error")) throw new Error("proxy: " + body.slice(0, 200));
+  if (!r.ok) {
+    const hint = r.status === 403 || r.status === 429 ? " (prawdopodobnie blokada antybot, ustaw rzadsze sprawdzanie)" : "";
+    throw new Error(`portal odpowiedział HTTP ${r.status}${hint}`);
+  }
+  return body;
+}
+
+/* ============================================================
+   Wyciąganie ogłoszeń ze stron portali
+   ============================================================ */
+function extractData(html) {
+  const s = html.trimStart();
+  if (s[0] === "{" || s[0] === "[") return JSON.parse(s);
+
+  // Otodom (Next.js)
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (m) return JSON.parse(m[1]);
+
+  // OLX: window.__PRERENDERED_STATE__ = "<JSON zapisany jako string>"
+  const i = html.indexOf("window.__PRERENDERED_STATE__");
+  if (i >= 0) {
+    const start = html.indexOf('"', i);
+    let j = start + 1;
+    while (j < html.length) {
+      const c = html.charCodeAt(j);
+      if (c === 92) j += 2;        // backslash: pomiń znak po nim
+      else if (c === 34) break;    // cudzysłów zamykający
+      else j++;
+    }
+    return JSON.parse(JSON.parse(html.slice(start, j + 1)));
+  }
+  throw new Error("nie znaleziono danych na stronie (zmiana wyglądu portalu albo blokada antybot)");
+}
+
+function parseOlx(data) {
+  const list = data?.listing?.listing?.ads;
+  if (!Array.isArray(list)) throw new Error("OLX: brak listy ogłoszeń w danych strony (zmiana wyglądu portalu?)");
+  return list.map(a => {
+    if (!a || a.id == null || typeof a.title !== "string") return null;
+    const param = key => (Array.isArray(a.params) ? a.params : []).find(p => p && p.key === key)?.value || "";
+    const created = Date.parse(a.createdTime) || 0;
+    const bumped = Date.parse(a.lastRefreshTime || a.pushupTime) || 0;
+    const photo = typeof a.photos?.[0] === "string" ? a.photos[0].replace(/;s=\d+x\d+/, ";s=400x300") : "";
+    const url = /^https?:/.test(a.url || "") ? a.url : a.urlPath ? "https://www.olx.pl" + a.urlPath : "";
+    return {
+      key: "olx:" + a.id,
+      title: a.title.trim(),
+      url,
+      price: a.price?.displayValue || money(a.price?.regularPrice?.value, a.price?.regularPrice?.currencyCode),
+      rent: param("rent") ? `+ ${param("rent")} czynsz` : "",
+      area: param("m"),
+      rooms: param("rooms"),
+      place: [a.location?.cityName, a.location?.districtName].filter(Boolean).join(", "),
+      photo,
+      created,
+      bumped: created && bumped - created > DAY ? bumped : 0,
+      // „promoted” = płatne ogłoszenia doklejane na górę wyników bez względu na datę (rotują przy każdym odświeżeniu);
+      // ich czas odświeżenia to płatne podbicia, więc o świeżości decyduje tylko data dodania
+      promoted: a.searchReason === "promoted",
+      fresh: a.searchReason === "promoted" ? created : Math.max(created, bumped),
+    };
+  }).filter(Boolean);
+}
+
+function parseOtodom(data) {
+  const items = data?.props?.pageProps?.data?.searchAds?.items;
+  if (!Array.isArray(items)) throw new Error("Otodom: brak listy ogłoszeń w danych strony (zmiana wyglądu portalu?)");
+  return items.map(a => {
+    if (!a || a.id == null || typeof a.title !== "string" || !a.slug) return null;
+    // wstawki reklamowe („hpr/…”) mają sztuczne id i tytuł skopiowany z innego ogłoszenia
+    if (typeof a.href === "string" && !a.href.startsWith("[lang]/ad/")) return null;
+    const locs = a.location?.reverseGeocoding?.locations || [];
+    const city = locs.find(l => l.locationLevel === "city_or_village")?.name;
+    const district = locs.find(l => l.locationLevel === "district")?.name;
+    const street = a.location?.address?.street?.name;
+    const img = a.images?.[0]?.medium || a.images?.[0]?.url || "";
+    const created = Date.parse(a.createdAtFirst || a.dateCreated) || 0;
+    const bumped = Date.parse(a.pushedUpAt) || 0;
+    return {
+      key: "otodom:" + a.id,
+      title: a.title.trim(),
+      url: "https://www.otodom.pl/pl/oferta/" + encodeURIComponent(a.slug),
+      price: a.hidePrice ? "Zapytaj o cenę" : money(a.totalPrice?.value, a.totalPrice?.currency),
+      rent: a.rentPrice?.value ? `+ ${money(a.rentPrice.value, a.rentPrice.currency)} czynsz` : "",
+      area: a.areaInSquareMeters ? `${String(a.areaInSquareMeters).replace(".", ",")} m²` : "",
+      rooms: ROOMS[a.roomsNumber] || "",
+      place: [city, district, street].filter(Boolean).join(", "),
+      photo: /\/image$/.test(img) ? img + ";s=400x300" : img,
+      created,
+      bumped,
+      promoted: !!a.isPromoted,
+      fresh: a.isPromoted ? created : Math.max(created, bumped, Date.parse(a.dateCreated) || 0),
+    };
+  }).filter(Boolean);
+}
+
+function parseListings(html, host) {
+  const data = extractData(html);
+  if (isOlx(host)) return parseOlx(data);
+  if (isOtodom(host)) return parseOtodom(data);
+  throw new Error("nieobsługiwany portal: " + host);
+}
+
+/* ============================================================
+   Sprawdzanie
+   ============================================================ */
+let checking = false;
+let checkTimer = null;
+
+async function runCheck() {
+  if (checking || !ready()) return;
+  if (navigator.locks) {
+    // tylko jedna otwarta karta sprawdza naraz; pozostałe dostaną wynik przez zdarzenie „storage”
+    await navigator.locks.request(NS + "check", { ifAvailable: true }, async lock => {
+      if (lock) await doCheck();
+      else setStatus("Sprawdzanie trwa w innej karcie…");
+    });
+  } else {
+    await doCheck();
+  }
+}
+
+async function doCheck() {
+  checking = true;
+  $("check").disabled = true;
+  try {
+    await checkSearches();
+  } finally {
+    checking = false;
+    $("check").disabled = false;
+    render();
+    schedule();
+  }
+}
+
+async function checkSearches() {
+  loadAll(); // inna karta mogła coś zmienić
+  const searches = config.searches.filter(s => s.enabled);
+  const byKey = new Map(ads.map(a => [a.key, a]));
+  const found = [];
+  const now = Date.now();
+
+  for (const [i, s] of searches.entries()) {
+    setStatus(`Sprawdzam: ${s.name} (${i + 1}/${searches.length})…`);
+    try {
+      const host = new URL(s.url).hostname;
+      const prevCheck = state.checked[s.url] || 0;
+      const firstRun = !prevCheck;
+      const items = [];
+      const pages = firstRun ? 1 : config.maxPages;
+      for (let page = 1; page <= pages; page++) {
+        if (page > 1) await sleep(1500);
+        const pageItems = parseListings(await fetchViaProxy(pageUrl(s.url, page)), host);
+        items.push(...pageItems);
+        const organic = pageItems.filter(a => !a.promoted);
+        // następna strona tylko wtedy, gdy na tej nie ma żadnego znanego ogłoszenia
+        if (!organic.length || organic.some(a => known.has(a.key))) break;
+      }
+
+      for (const it of items) {
+        const existing = byKey.get(it.key);
+        if (existing) {
+          Object.assign(existing, { title: it.title, price: it.price, rent: it.rent, photo: it.photo || existing.photo, bumped: it.bumped, lastSeen: now });
+          continue;
+        }
+        if (known.has(it.key)) continue; // widziane dawno temu i wypadło z listy
+        // Pierwsze sprawdzenie wyszukiwania tylko zapamiętuje stan (nic nie świeci jako nowe).
+        // Potem „nowe” jest tylko to, co dodano/odświeżono po poprzednim sprawdzeniu (patrz FRESH_GRACE).
+        const quiet = firstRun || (it.fresh > 0 && it.fresh < prevCheck - FRESH_GRACE);
+        const ad = { ...it, search: s.id, firstSeen: quiet ? 0 : now, lastSeen: now };
+        delete ad.promoted;
+        delete ad.fresh;
+        ads.push(ad);
+        byKey.set(ad.key, ad);
+        known.add(ad.key);
+        if (!quiet) found.push(ad);
+      }
+      state.checked[s.url] = now;
+      delete state.errors[s.id];
+    } catch (e) {
+      state.errors[s.id] = { msg: String(e.message || e), at: now };
+      console.error(s.name, e);
+    }
+    if (i < searches.length - 1) await sleep(1000);
+  }
+
+  state.lastCheck = now;
+  saveAds();
+  saveState();
+  if (found.length) notify(found);
+}
+
+function schedule() {
+  clearTimeout(checkTimer);
+  if (!ready() || !config.interval) return;
+  const due = state.lastCheck + config.interval * 60000;
+  checkTimer = setTimeout(runCheck, Math.max(5000, due - Date.now()));
+}
+
+function notify(found) {
+  if (!config.notify || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification(found.length === 1 ? "Nowe ogłoszenie" : `${found.length} ${plural(found.length, "nowe ogłoszenie", "nowe ogłoszenia", "nowych ogłoszeń")}`, {
+      body: found.slice(0, 3).map(a => [a.price, a.title].filter(Boolean).join(" · ")).join("\n"),
+      tag: "listing-watcher",
+    });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) {
+    console.warn("Powiadomienie niedostępne:", e); // np. Chrome na Androidzie wymaga service workera
+  }
+}
+
+/* ============================================================
+   Lista ogłoszeń
+   ============================================================ */
+const isNew = a => a.firstSeen > state.lastAck && !seen.has(a.key) && !hidden.has(a.key);
+
+function setStatus(text) { $("status").textContent = text; }
+
+function statusText() {
+  if (checking) return $("status").textContent;
+  if (!state.lastCheck) return "Jeszcze nie sprawdzano";
+  let t = "Sprawdzono " + ago(state.lastCheck);
+  if (config.interval) {
+    const left = state.lastCheck + config.interval * 60000 - Date.now();
+    t += left > 60000 ? ` · następne za ${Math.ceil(left / 60000)} min` : " · następne za chwilę";
+  } else {
+    t += " · automatyczne sprawdzanie wyłączone";
+  }
+  return t;
+}
+
+function render() {
+  const configured = hasSearches();
+  $("welcome").hidden = configured;
+  $("needs-proxy").hidden = !configured || !!proxyBase();
+  $("main-ui").hidden = !ready();
+
+  const newCount = ads.filter(isNew).length;
+  document.title = (newCount ? `(${newCount}) ` : "") + "Mieszkania";
+  $("count").textContent = newCount ? `· ${newCount} ${plural(newCount, "nowe", "nowe", "nowych")}` : "";
+  if (!ready()) return;
+
+  setStatus(statusText());
+
+  const names = Object.fromEntries(config.searches.map(s => [s.id, s.name]));
+  $("errors").innerHTML = Object.entries(state.errors)
+    .filter(([id]) => names[id])
+    .map(([id, e]) => `<div class="err">⚠ ${esc(names[id])}: ${esc(e.msg || e)}</div>`).join("");
+
+  // filtr wyszukiwań
+  const sel = $("filter"), cur = sel.value;
+  sel.innerHTML = `<option value="">Wszystkie wyszukiwania</option>` +
+    config.searches.map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.enabled ? "" : " (wyłączone)"}</option>`).join("");
+  sel.value = config.searches.some(s => s.id === cur) ? cur : "";
+
+  const f = sel.value, mode = $("mode").value;
+  const list = ads.filter(a => {
+    if (f && a.search !== f) return false;
+    if (mode === "hidden") return hidden.has(a.key);
+    if (hidden.has(a.key)) return false;
+    if (mode === "new") return isNew(a);
+    if (mode === "unseen") return !seen.has(a.key);
+    return true;
+  });
+
+  $("list").innerHTML = list.length ? list.map(adHtml).join("") : `<div class="empty">${
+    ads.length ? "Brak ogłoszeń do pokazania." : checking ? "Pierwsze sprawdzanie…" : "Brak ogłoszeń. Kliknij „Sprawdź teraz”."}</div>`;
+}
+
+function adHtml(a) {
+  const nw = isNew(a), sn = seen.has(a.key), hd = hidden.has(a.key);
+  const facts = [a.area, a.rooms, a.place].filter(Boolean).join(" · ");
+  const when = [];
+  if (a.firstSeen) when.push("wykryto " + ago(a.firstSeen));
+  if (a.bumped) when.push("odświeżone " + ago(a.bumped));
+  if (a.created) when.push("dodane " + (Date.now() - a.created < DAY ? ago(a.created) : fmtDate(a.created)));
+  const sub = [config.searches.find(s => s.id === a.search)?.name, ...when].filter(Boolean).join(" · ");
+  const photo = safeUrl(a.photo);
+  return `<li class="ad${nw ? " new" : ""}${sn ? " seen" : ""}">
+    <a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer" data-key="${esc(a.key)}">
+      <div class="thumb">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</div>
+      <div class="body">
+        <div class="title">${nw ? '<span class="badge">NOWE</span>' : ""}${esc(a.title)}</div>
+        ${facts ? `<div class="facts">${esc(facts)}</div>` : ""}
+        <div class="sub">${esc(sub)}</div>
+      </div>
+      <div class="price">${esc(a.price)}${a.rent ? `<small>${esc(a.rent)}</small>` : ""}</div>
+    </a>
+    <div class="actions">
+      <button type="button" data-seen="${esc(a.key)}" title="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}">${sn ? "↺" : "✓"}</button>
+      <button type="button" data-hide="${esc(a.key)}" title="${hd ? "Przywróć" : "Ukryj"}">${hd ? "Przywróć" : "✕"}</button>
+    </div>
+  </li>`;
+}
+
+function markSeen(key) {
+  if (seen.has(key)) return;
+  seen.add(key);
+  saveState();
+  setTimeout(render, 50); // po otwarciu karty z ogłoszeniem
+}
+
+$("list").addEventListener("click", e => {
+  const seenBtn = e.target.closest("[data-seen]");
+  if (seenBtn) {
+    const k = seenBtn.dataset.seen;
+    seen.has(k) ? seen.delete(k) : seen.add(k);
+    saveState(); render();
+    return;
+  }
+  const hideBtn = e.target.closest("[data-hide]");
+  if (hideBtn) {
+    const k = hideBtn.dataset.hide;
+    hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+    saveState(); render();
+    return;
+  }
+  const link = e.target.closest("a[data-key]");
+  if (link) markSeen(link.dataset.key);
+});
+// otwarcie środkowym przyciskiem myszy też liczy się jako przejrzenie
+$("list").addEventListener("auxclick", e => {
+  const link = e.button === 1 && e.target.closest("a[data-key]");
+  if (link) markSeen(link.dataset.key);
+});
+
+$("ack").onclick = () => {
+  state.lastAck = Date.now();
+  saveState();
+  render();
+};
+$("check").onclick = () => runCheck();
+$("filter").onchange = render;
+$("mode").onchange = render;
+
+/* ============================================================
+   Ustawienia
+   ============================================================ */
+let draft = null;     // edytowana kopia konfiguracji
+let dirty = false;
+
+function openSettings() {
+  if (!draft) draft = structuredClone(config);
+  fillSettings();
+}
+
+function fillSettings() {
+  $("proxy-url").value = draft.proxyUrl;
+  $("proxy-key").value = draft.proxyKey;
+  $("proxy-url").placeholder = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+    ? `puste = to samo co strona (${location.origin})` : "https://lw-proxy.twoje-konto.workers.dev";
+  $("interval").value = String(draft.interval);
+  $("max-pages").value = String(draft.maxPages);
+  $("notify").checked = draft.notify;
+  renderSearchRows();
+  setDirty(dirty);
+  const seenCount = seen.size, adCount = ads.length;
+  $("storage-info").textContent = `Zapisane: ${config.searches.length} ${plural(config.searches.length, "wyszukiwanie", "wyszukiwania", "wyszukiwań")}, ` +
+    `${adCount} ${plural(adCount, "ogłoszenie", "ogłoszenia", "ogłoszeń")} na liście, ${seenCount} ${plural(seenCount, "przejrzane", "przejrzane", "przejrzanych")}, ${hidden.size} ukrytych.`;
+}
+
+function renderSearchRows() {
+  $("searches").innerHTML = draft.searches.length ? draft.searches.map((s, i) => `
+    <div class="search" data-i="${i}">
+      <input type="checkbox" data-f="enabled" ${s.enabled ? "checked" : ""} title="Włączone" aria-label="Włączone">
+      <input type="text" data-f="name" value="${esc(s.name)}" placeholder="Nazwa" aria-label="Nazwa">
+      <input type="url" class="s-url" data-f="url" value="${esc(s.url)}" placeholder="https://www.otodom.pl/pl/wyniki/…" aria-label="Adres wyszukiwania" spellcheck="false">
+      <button type="button" data-remove="${i}" title="Usuń" aria-label="Usuń">✕</button>
+    </div>`).join("") : `<p class="meta">Brak wyszukiwań. Dodaj pierwsze.</p>`;
+}
+
+function setDirty(v) {
+  dirty = v;
+  $("dirty").textContent = v ? "Niezapisane zmiany" : "";
+}
+
+$("searches").addEventListener("input", e => {
+  const row = e.target.closest("[data-i]");
+  if (!row) return;
+  const s = draft.searches[+row.dataset.i], f = e.target.dataset.f;
+  s[f] = f === "enabled" ? e.target.checked : e.target.value;
+  setDirty(true);
+});
+$("searches").addEventListener("click", e => {
+  const btn = e.target.closest("[data-remove]");
+  if (!btn) return;
+  draft.searches.splice(+btn.dataset.remove, 1);
+  renderSearchRows();
+  setDirty(true);
+});
+$("add-search").onclick = () => {
+  draft.searches.push({ id: uid(), name: "", url: "", enabled: true });
+  renderSearchRows();
+  setDirty(true);
+  $("searches").querySelector(".search:last-child [data-f=url]").focus();
+};
+for (const [id, f, conv] of [["proxy-url", "proxyUrl", v => v.trim()], ["proxy-key", "proxyKey", v => v],
+                             ["interval", "interval", Number], ["max-pages", "maxPages", Number]]) {
+  $(id).addEventListener("input", e => { draft[f] = conv(e.target.value); setDirty(true); });
+}
+$("notify").addEventListener("change", async e => {
+  draft.notify = e.target.checked;
+  setDirty(true);
+  if (draft.notify) {
+    if (!("Notification" in window)) { toast("Ta przeglądarka nie obsługuje powiadomień", true); return; }
+    if (Notification.permission !== "granted") {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") toast("Przeglądarka nie zezwoliła na powiadomienia", true);
+    }
+  }
+});
+
+function validateProxyUrl(v) {
+  if (!v) return "";
+  let u;
+  try { u = new URL(v); } catch { return "Adres proxy jest niepoprawny"; }
+  if (!/^https?:$/.test(u.protocol)) return "Adres proxy musi zaczynać się od https://";
+  const local = /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+  if (u.protocol === "http:" && !local) return "Adres proxy musi używać https:// (http:// działa tylko dla localhost)";
+  return "";
+}
+
+/** Waliduje szkic, poprawia sortowanie. Zwraca {config, notes} albo {error}. */
+function finalizeDraft(d) {
+  const notes = [];
+  const searches = [];
+  for (const s of d.searches) {
+    if (!s.url.trim() && !s.name.trim()) continue; // pusty wiersz
+    const p = prepareSearchUrl(s.url);
+    const label = s.name.trim() || s.url.trim() || "(bez nazwy)";
+    if (p.error) return { error: `„${label}”: ${p.error}` };
+    if (p.changed) notes.push(s.name.trim() || autoName(p.url));
+    searches.push({ id: s.id || uid(), name: s.name.trim() || autoName(p.url), url: p.url, enabled: s.enabled !== false });
+  }
+  const proxyErr = validateProxyUrl(d.proxyUrl);
+  if (proxyErr) return { error: proxyErr };
+  return { config: normalizeConfig({ ...d, searches }), notes };
+}
+
+/** Usuwa dane wyszukiwań, których już nie ma w konfiguracji. */
+function pruneForConfig() {
+  const ids = new Set(config.searches.map(s => s.id));
+  const urls = new Set(config.searches.map(s => s.url));
+  ads = ads.filter(a => ids.has(a.search));
+  for (const u of Object.keys(state.checked)) if (!urls.has(u)) delete state.checked[u];
+  for (const id of Object.keys(state.errors)) if (!ids.has(id)) delete state.errors[id];
+  saveAds();
+  saveState();
+}
+
+function applyConfig(next, notes = []) {
+  config = next;
+  if (!store.set("config", config)) return false;
+  pruneForConfig();
+  draft = structuredClone(config);
+  setDirty(false);
+  if (!$("tab-settings").hidden) fillSettings();
+  render();
+  schedule();
+  if (notes.length) toast(`Zapisano. Ustawiłem sortowanie od najnowszych w: ${notes.join(", ")}`);
+  else toast("Zapisano");
+  if (ready()) runCheck();
+  return true;
+}
+
+$("save").onclick = () => {
+  const r = finalizeDraft(draft);
+  if (r.error) return toast(r.error, true);
+  applyConfig(r.config, r.notes);
+};
+$("revert").onclick = () => {
+  draft = structuredClone(config);
+  setDirty(false);
+  fillSettings();
+};
+
+$("test-proxy").onclick = async () => {
+  const base = draft.proxyUrl || proxyBase();
+  const err = validateProxyUrl(base);
+  const out = $("proxy-result");
+  if (!base || err) { out.textContent = err || "Najpierw wpisz adres proxy"; return; }
+  out.textContent = "Sprawdzam…";
+  try {
+    await fetchViaProxy("https://www.olx.pl/robots.txt", base, draft.proxyKey);
+    out.innerHTML = `<span style="color:var(--ok)">✓ Proxy działa</span>`;
+  } catch (e) {
+    out.innerHTML = `<span style="color:var(--err)">✕ ${esc(e.message)}</span>`;
+  }
+};
+
+/* ---------- import / eksport ---------- */
+function download(filename, obj) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+$("export-config").onclick = () => {
+  if (dirty) return toast("Najpierw zapisz albo cofnij zmiany", true);
+  download("listing-watcher-config.json", { type: "listing-watcher-config", version: 1, config });
+};
+$("export-backup").onclick = () => {
+  if (dirty) return toast("Najpierw zapisz albo cofnij zmiany", true);
+  saveState();
+  download(`listing-watcher-backup-${today()}.json`, { type: "listing-watcher-backup", version: 1, exported: Date.now(), config, state, ads });
+};
+
+document.addEventListener("click", e => {
+  const act = e.target.closest("[data-action]")?.dataset.action;
+  if (act === "import") $("file").click();
+  if (act === "goto-settings") showTab("settings");
+});
+
+$("file").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let obj;
+  try { obj = JSON.parse(await file.text()); } catch { return toast("To nie jest poprawny plik JSON", true); }
+
+  let raw, backup = null;
+  if (obj?.type === "listing-watcher-backup") { raw = obj.config; backup = obj; }
+  else if (obj?.type === "listing-watcher-config") raw = obj.config;
+  else if (Array.isArray(obj?.searches)) raw = obj; // prosty format: {"searches":[{"name","url"}]}
+  else return toast("Nieznany format pliku konfiguracji", true);
+
+  const r = finalizeDraft(normalizeConfig(raw));
+  if (r.error) return toast("Błąd w pliku: " + r.error, true);
+  if (config.searches.length && !confirm("Zastąpić obecną konfigurację tą z pliku?")) return;
+
+  if (backup && Array.isArray(backup.ads) && confirm(`Plik zawiera też historię (${backup.ads.length} ogłoszeń, przejrzane, ukryte). Wczytać ją, zastępując obecną?`)) {
+    state = normalizeState(backup.state);
+    ads = backup.ads.filter(a => a && typeof a.key === "string");
+    seen = new Set(state.seen); hidden = new Set(state.hidden); known = new Set(state.known);
+  }
+  // przy samej konfiguracji (bez historii) usunięte wyszukiwania są czyszczone przez pruneForConfig
+  applyConfig(r.config, r.notes);
+};
+
+$("reset-history").onclick = () => {
+  if (!confirm("Wyczyścić listę ogłoszeń i historię przeglądania? Konfiguracja zostanie. Przy następnym sprawdzeniu obecne ogłoszenia zostaną zapamiętane bez oznaczenia NOWE.")) return;
+  ads = []; seen.clear(); hidden.clear(); known.clear();
+  state = normalizeState({});
+  saveAds(); saveState();
+  fillSettings(); render(); schedule();
+  toast("Wyczyszczono historię");
+};
+$("reset-all").onclick = () => {
+  if (!confirm("Usunąć z tej przeglądarki konfigurację, listę ogłoszeń i historię? Tego nie da się cofnąć, chyba że masz wyeksportowany plik.")) return;
+  for (const k of ["config", "state", "ads"]) store.del(k);
+  loadAll();
+  draft = structuredClone(config);
+  setDirty(false);
+  clearTimeout(checkTimer);
+  fillSettings(); render();
+  toast("Usunięto wszystkie dane");
+};
+
+/* ============================================================
+   Zakładki i start
+   ============================================================ */
+function showTab(name) {
+  for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("active", b.dataset.tab === name);
+  $("tab-list").hidden = name !== "list";
+  $("tab-settings").hidden = name !== "settings";
+  if (name === "settings") openSettings();
+  else render();
+}
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
+
+// zmiany z innej karty
+window.addEventListener("storage", e => {
+  if (!e.key || !e.key.startsWith(NS)) return;
+  loadAll();
+  if (!dirty) {
+    draft = structuredClone(config);
+    if (!$("tab-settings").hidden) fillSettings();
+  }
+  render();
+  schedule();
+});
+// karty w tle mają spowolnione timery: po powrocie sprawdź od razu, jeśli minął interwał
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !ready()) return;
+  render();
+  if (config.interval && Date.now() - state.lastCheck >= config.interval * 60000) runCheck();
+});
+setInterval(() => { if (!checking && !document.hidden && ready()) setStatus(statusText()); }, 30000);
+
+loadAll();
+showTab("list");
+if (ready() && Date.now() - state.lastCheck > 60000) runCheck();
+else schedule();
+</script>
+</body>
+</html>
