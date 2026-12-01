@@ -28,7 +28,9 @@ const STATIC_FILES = {
   "/proxy/cloudflare-worker.js": ["proxy/cloudflare-worker.js", "text/javascript; charset=utf-8"], // „Kopiuj kod workera”
 };
 
-const ALLOWED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
+// Portale z ogłoszeniami (razem z subdomenami, np. poznan.lento.pl). Proxy nie pobierze niczego spoza tej listy.
+const ALLOWED_DOMAINS = ["olx.pl", "otodom.pl", "domiporta.pl", "gethome.pl", "nieruchomosci-online.pl",
+                         "adresowo.pl", "lento.pl", "gratka.pl", "morizon.pl"];
 
 const UPSTREAM_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
@@ -45,7 +47,7 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-const hostAllowed = url => url.protocol === "https:" && ALLOWED_HOSTS.includes(url.hostname);
+const hostAllowed = url => url.protocol === "https:" && ALLOWED_DOMAINS.some(d => url.hostname === d || url.hostname.endsWith("." + d));
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { ...CORS, ...headers });

@@ -132,16 +132,26 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   ul.ads { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   .ad { position: relative; }
-  .ad > a {
-    display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-areas: "thumb body price";
+  /* karta to <div>; link tytułu rozciąga się na całą kartę (::after), a linki portali i przyciski leżą nad nim */
+  .ad > .ad-card {
+    position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-areas: "thumb body price";
     gap: 18px; padding: 12px; background: var(--card); border: 1px solid rgba(0, 0, 0, .03);
-    border-radius: var(--r-lg); text-decoration: none; color: inherit; box-shadow: var(--shadow);
+    border-radius: var(--r-lg); color: inherit; box-shadow: var(--shadow); cursor: pointer;
     transition: box-shadow .2s, transform .2s, opacity .2s;
   }
-  .ad > a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
-  .ad.new > a { background: var(--yellow-soft); border-color: var(--yellow-line); }
-  .ad.seen > a { opacity: .55; }
-  .ad.seen > a:hover { opacity: .9; }
+  .ad > .ad-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .ad > .ad-card:focus-within { box-shadow: var(--shadow-lg), 0 0 0 3px rgba(143, 202, 139, .5); }
+  .ad.new > .ad-card { background: var(--yellow-soft); border-color: var(--yellow-line); }
+  .ad.seen > .ad-card { opacity: .55; }
+  .ad.seen > .ad-card:hover { opacity: .9; }
+  .title a.main { color: inherit; text-decoration: none; outline: none; }
+  .title a.main::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-lg); }
+  .srcs { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .src { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px;
+         font-weight: 700; text-decoration: none; color: var(--text); background: #fff; border: 1px solid var(--line);
+         box-shadow: var(--shadow-sm); transition: border-color .15s, background .15s; }
+  .src span { font-weight: 500; color: var(--muted); }
+  .src:hover { border-color: var(--green); background: var(--green-soft); }
   .thumb { grid-area: thumb; width: 150px; height: 110px; border-radius: var(--r-md); background: var(--field); overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .body { grid-area: body; min-width: 0; padding-top: 4px; }
@@ -158,7 +168,7 @@
            white-space: nowrap; padding: 4px 6px 44px 0; }
   .price small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; letter-spacing: 0; margin-top: 2px; }
   .price small.was { text-decoration: line-through; }
-  .actions { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+  .actions { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; gap: 6px; }
   .actions button { width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--text-2); }
   .actions button:hover { background: var(--green-soft); border-color: var(--green); color: var(--green-ink); }
   .actions button[data-hide]:hover { background: var(--red-soft); border-color: var(--red-line); color: var(--red-ink); }
@@ -212,6 +222,13 @@
   .modal .note { background: var(--yellow-soft); border: 1px solid var(--yellow-line); color: var(--text-2);
                  padding: 10px 14px; border-radius: 14px; font-size: 13.5px; margin: 14px 0; }
   .modal-foot { justify-content: flex-end; }
+  .portals { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+  .portals li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+  .portal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .portal-head a { margin-left: auto; font-size: 13px; font-weight: 600; }
+  .portals .meta { display: block; margin-top: 2px; }
+  .portals .meta:empty { display: none; }
+  .portals .pill { padding: 2px 9px; font-size: 11.5px; }
 
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #fff;
            padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
@@ -230,7 +247,7 @@
     .bar #ack { flex: 1 1 100%; }
     .card { padding: 18px; }
     .card.hello { padding: 22px; }
-    .ad > a { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "thumb body" "price price"; gap: 10px 14px; }
+    .ad > .ad-card { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "thumb body" "price price"; gap: 10px 14px; }
     .thumb { width: 96px; height: 88px; }
     .price { min-width: 0; text-align: left; padding: 0 136px 0 4px; min-height: 36px; }
     /* na wąskim ekranie zakładki zajmują cały wiersz, logo jest zbędne */
@@ -430,9 +447,12 @@
   <!-- ================= USTAWIENIA ================= -->
   <section id="tab-settings" hidden>
     <div class="card">
-      <h2>Wyszukiwania</h2>
-      <p class="hint">Ustaw filtry na OLX lub Otodom i skopiuj adres z paska przeglądarki. Sortowanie „od najnowszych” ustawię
-         automatycznie, bez niego nowe ogłoszenia mogą nie trafić na pierwszą stronę wyników.</p>
+      <div class="card-head">
+        <h2>Wyszukiwania</h2>
+        <button type="button" class="small" data-action="portals-help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg>Obsługiwane strony</button>
+      </div>
+      <p class="hint">Ustaw filtry na jednym z obsługiwanych portali i skopiuj adres z paska przeglądarki. Filtry z linku działają,
+         a sortowanie „od najnowszych” ustawię automatycznie tam, gdzie się da.</p>
       <div class="searches" id="searches"></div>
       <button type="button" id="add-search"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj wyszukiwanie</button>
     </div>
@@ -442,7 +462,7 @@
         <h2>Proxy</h2>
         <button type="button" class="small" data-action="proxy-help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.6c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 17.2h.01"/></svg>Instrukcja</button>
       </div>
-      <p class="hint">Prywatny pośrednik, przez który strona pobiera ogłoszenia (OLX i Otodom blokują pobieranie z innych stron).
+      <p class="hint">Prywatny pośrednik, przez który strona pobiera ogłoszenia (portale blokują pobieranie z innych stron).
          Nie wiesz, co tu wpisać? Kliknij <b>Instrukcja</b>.</p>
       <div class="field"><label for="proxy-url">Adres proxy</label><input type="url" id="proxy-url" placeholder="https://lw-proxy.twoje-konto.workers.dev" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label for="proxy-key">Klucz (opcjonalnie)</label><input type="password" id="proxy-key" placeholder="ten sam co KEY w workerze" autocomplete="off"></div>
@@ -466,6 +486,7 @@
         </select></div>
       <p class="hint">Kolejne strony są pobierane tylko wtedy, gdy cała strona wyników jest nowa (np. po dłuższej przerwie).</p>
       <label class="row"><input type="checkbox" id="notify"> Powiadomienia przeglądarki o nowych ogłoszeniach</label>
+      <label class="row"><input type="checkbox" id="group"> Łącz to samo mieszkanie z różnych portali w jedną kartę (z linkami i zakresem cen)</label>
     </div>
 
     <div class="savebar">
@@ -496,6 +517,30 @@
   </section>
 </main>
 
+<!-- ================= OBSŁUGIWANE STRONY ================= -->
+<dialog id="portals-help" class="modal" aria-labelledby="portals-help-title">
+  <div class="modal-body">
+    <button type="button" class="round modal-close" data-close aria-label="Zamknij"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h2 id="portals-help-title">Obsługiwane strony</h2>
+    <p class="lead">Wejdź na portal, ustaw filtry (cena, metraż, liczba pokoi, dzielnica…) i skopiuj link z paska adresu.
+       <b>Filtry działają</b>, bo watcher pobiera dokładnie ten adres. Sortowanie od najnowszych ustawiam sam tam,
+       gdzie portal na to pozwala.</p>
+    <ul class="portals" id="portals-list"></ul>
+
+    <section class="option">
+      <div class="option-head"><h3>To samo mieszkanie na kilku portalach</h3></div>
+      <p class="meta">Agencje często wystawiają jedno mieszkanie w kilku miejscach. Takie ogłoszenia łączę w jedną kartę
+         z linkiem do każdego portalu i zakresem cen, jeśli portale podają różne kwoty. Rozpoznaję je po metrażu, liczbie
+         pokoi, ulicy lub dzielnicy, cenie i tytule. Mieszkanie znane już z jednego portalu nie dostaje etykiety NOWE, gdy
+         pojawi się na kolejnym. Łączenie możesz wyłączyć w <b>Ustawienia → Sprawdzanie</b>.</p>
+    </section>
+
+    <p class="note">Masz proxy na Cloudflare postawione przed dodaniem nowych portali? Wklej jeszcze raz aktualny kod workera
+       (<b>Proxy → Instrukcja → Kopiuj kod workera</b>), inaczej nowe portale zwrócą błąd. Lokalne proxy wystarczy uruchomić ponownie.</p>
+    <div class="row modal-foot"><button type="button" class="primary" data-close>Rozumiem</button></div>
+  </div>
+</dialog>
+
 <!-- ================= INSTRUKCJA PROXY ================= -->
 <dialog id="proxy-help" class="modal" aria-labelledby="proxy-help-title">
   <div class="modal-body">
@@ -503,7 +548,7 @@
     <h2 id="proxy-help-title">Jak ustawić proxy</h2>
     <p class="lead">OLX i Otodom nie pozwalają innym stronom pobierać swoich ogłoszeń bezpośrednio z przeglądarki.
        Proxy to Twój mały, prywatny pośrednik: pobiera stronę portalu za Ciebie i oddaje ją watcherowi.
-       Niczego nie zapisuje i przepuszcza tylko <b>olx.pl</b> i <b>otodom.pl</b>.</p>
+       Niczego nie zapisuje i przepuszcza tylko obsługiwane portale z ogłoszeniami.</p>
 
     <section class="option">
       <div class="option-head"><h3>Cloudflare Worker</h3><span class="pill pill-green">zalecane</span></div>
@@ -566,7 +611,6 @@ const DAY = 86400000;
 // portale potrafią przetasować kolejność wyników i wtedy na 1. stronę wpadają starsze ogłoszenia.
 // Margines pokrywa opóźnienie indeksowania wyszukiwarki portalu i różnice zegarów.
 const FRESH_GRACE = 3 * 3600000;
-const SUPPORTED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
 const svgIcon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   check: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
@@ -587,8 +631,6 @@ const safeUrl = u => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
 const uid = () => Math.random().toString(36).slice(2, 10);
 const fmtNum = n => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const money = (v, cur) => (v || v === 0) && isFinite(v) ? `${fmtNum(v)} ${!cur || cur === "PLN" ? "zł" : cur}` : "";
-const isOlx = host => /(^|\.)olx\.pl$/.test(host);
-const isOtodom = host => /(^|\.)otodom\.pl$/.test(host);
 
 function ago(ts) {
   const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -636,7 +678,7 @@ const store = {
   del(k) { try { localStorage.removeItem(NS + k); } catch {} },
 };
 
-const DEFAULT_CONFIG = { proxyUrl: "", proxyKey: "", interval: 10, maxPages: 3, notify: false, searches: [] };
+const DEFAULT_CONFIG = { proxyUrl: "", proxyKey: "", interval: 10, maxPages: 3, notify: false, group: true, searches: [] };
 
 function normalizeConfig(c) {
   c = c && typeof c === "object" ? c : {};
@@ -647,6 +689,7 @@ function normalizeConfig(c) {
     interval: pickNum(c.interval, [0, 5, 10, 15, 30, 60], DEFAULT_CONFIG.interval),
     maxPages: pickNum(c.maxPages, [1, 2, 3, 5], DEFAULT_CONFIG.maxPages),
     notify: !!c.notify,
+    group: c.group !== false,
     searches: (Array.isArray(c.searches) ? c.searches : [])
       .filter(s => s && typeof s.url === "string" && s.url.trim())
       .map(s => ({
@@ -715,38 +758,68 @@ const proxyBase = () => config.proxyUrl || (/^(localhost|127\.0\.0\.1)$/.test(lo
 const ready = () => hasSearches() && !!proxyBase();
 
 /* ============================================================
-   Adresy wyszukiwań
+   Portale: adresy, sortowanie, numeracja stron, parsery
+   Żeby dodać portal: wpis w PORTALS + domena w ALLOWED_DOMAINS w obu plikach proxy.
    ============================================================ */
+const PORTALS = [
+  { id: "olx", name: "OLX", domain: "olx.pl", home: "https://www.olx.pl/nieruchomosci/mieszkania/wynajem/",
+    sort: { "search[order]": "created_at:desc" }, pageParam: "page", parse: html => parseOlx(extractData(html)) },
+  { id: "otodom", name: "Otodom", domain: "otodom.pl", home: "https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/cala-polska",
+    sort: { by: "LATEST", direction: "DESC" }, pageParam: "page", parse: html => parseOtodom(extractData(html)) },
+  { id: "domiporta", name: "Domiporta", domain: "domiporta.pl", home: "https://www.domiporta.pl/mieszkanie/wynajme",
+    sort: { SortingOrderDirection: "InsertionDateDescending" }, pageParam: "PageNumber", parse: parseDomiporta },
+  { id: "gethome", name: "Gethome", domain: "gethome.pl", home: "https://gethome.pl/mieszkania/do-wynajecia/",
+    sort: { sort: "-created" }, pageParam: null, parse: parseGethome,
+    note: "sprawdzana jest tylko pierwsza strona wyników (35 najnowszych ogłoszeń)" },
+  { id: "nol", name: "Nieruchomości-online", domain: "nieruchomosci-online.pl", home: "https://www.nieruchomosci-online.pl/mieszkania,wynajem/",
+    sort: null, pageParam: "p", parse: parseNol, note: "sortuje od najnowszych domyślnie, nie zmieniaj sortowania na portalu" },
+  { id: "adresowo", name: "Adresowo", domain: "adresowo.pl", home: "https://adresowo.pl/mieszkania-wynajem/",
+    sort: null, pathPage: true, parse: parseAdresowo, note: "ogłoszenia bez pośredników, sortowane od najnowszych" },
+  { id: "lento", name: "Lento", domain: "lento.pl", home: "https://www.lento.pl/nieruchomosci/mieszkania/do-wynajecia.html",
+    sort: null, pageParam: "page", parse: parseLento, note: "sortuje od najnowszych domyślnie, nie zmieniaj sortowania na portalu" },
+  { id: "gratka", name: "Gratka", domain: "gratka.pl", home: "https://gratka.pl/nieruchomosci/mieszkania/wynajem",
+    sort: { sort: "newest" }, pageParam: "page", parse: html => parseGratka(html, "gratka") },
+  { id: "morizon", name: "Morizon", domain: "morizon.pl", home: "https://www.morizon.pl/do-wynajecia/mieszkania/",
+    sort: null, pageParam: "page", parse: html => parseGratka(html, "morizon"), experimental: true,
+    note: "eksperymentalnie: portal nie działał podczas testów; ustaw na nim sortowanie od najnowszych" },
+];
+const portalFor = host => PORTALS.find(p => host === p.domain || host.endsWith("." + p.domain));
+const portalOf = key => PORTALS.find(p => p.id === String(key).split(":")[0]);
+const pageable = portal => !!(portal.pageParam || portal.pathPage);
+
 function autoName(url) {
   try {
     const u = new URL(url);
-    const portal = isOtodom(u.hostname) ? "Otodom" : isOlx(u.hostname) ? "OLX" : u.hostname;
-    const parts = u.pathname.split("/").filter(Boolean);
-    const last = parts.filter(p => !/^(pl|wyniki|d|nieruchomosci)$/.test(p)).pop() || "";
-    return `${portal} ${decodeURIComponent(last)}`.trim();
+    const portal = portalFor(u.hostname);
+    const skip = /^(pl|wyniki|d|nieruchomosci|mieszkania|mieszkanie|wynajem|wynajme|do-wynajecia|mieszkania,wynajem|mieszkania-wynajem|_l\d+)$/;
+    const parts = u.pathname.split("/").filter(Boolean).map(p => decodeURIComponent(p).replace(/\.html$/, ""));
+    const sub = portal ? u.hostname.slice(0, -portal.domain.length).replace(/\.$/, "") : "";
+    let where = parts.filter(p => !skip.test(p)).pop() || (sub && sub !== "www" ? sub : "");
+    where = where.charAt(0).toUpperCase() + where.slice(1);
+    return `${portal ? portal.name : u.hostname} ${where}`.trim();
   } catch { return "Wyszukiwanie"; }
 }
 
-/** Sprawdza adres wyszukiwania i wymusza sortowanie od najnowszych. Zwraca {url, error, changed}. */
+/** Sprawdza adres wyszukiwania, usuwa numer strony i wymusza sortowanie od najnowszych. Zwraca {url, error, changed}. */
 function prepareSearchUrl(raw) {
   let u;
   try { u = new URL(raw.trim()); } catch { return { error: "to nie jest poprawny adres" }; }
-  if (u.protocol !== "https:" || !SUPPORTED_HOSTS.includes(u.hostname)) return { error: "obsługiwane są tylko adresy https://www.olx.pl i https://www.otodom.pl" };
+  const portal = portalFor(u.hostname);
+  if (u.protocol !== "https:" || !portal) return { error: "ten portal nie jest obsługiwany (lista: Wyszukiwania → Obsługiwane strony)" };
   let changed = false;
-  if (u.searchParams.has("page")) { u.searchParams.delete("page"); changed = true; }
-  if (isOlx(u.hostname) && u.searchParams.get("search[order]") !== "created_at:desc") {
-    u.searchParams.set("search[order]", "created_at:desc"); changed = true;
-  }
-  if (isOtodom(u.hostname) && (u.searchParams.get("by") !== "LATEST" || u.searchParams.get("direction") !== "DESC")) {
-    u.searchParams.set("by", "LATEST"); u.searchParams.set("direction", "DESC"); changed = true;
+  if (portal.pageParam && u.searchParams.has(portal.pageParam)) { u.searchParams.delete(portal.pageParam); changed = true; }
+  if (portal.pathPage && /\/_l\d+\/?$/.test(u.pathname)) { u.pathname = u.pathname.replace(/_l\d+\/?$/, ""); changed = true; }
+  for (const [k, v] of Object.entries(portal.sort || {})) {
+    if (u.searchParams.get(k) !== v) { u.searchParams.set(k, v); changed = true; }
   }
   return { url: changed ? u.toString() : raw.trim(), changed };
 }
 
-function pageUrl(url, page) {
-  if (page <= 1) return url; // OLX przekierowuje ?page=1, więc pierwszej strony nie numerujemy
+function pageUrl(url, page, portal) {
+  if (page <= 1) return url; // pierwszej strony nie numerujemy (OLX przekierowuje ?page=1)
   const u = new URL(url);
-  u.searchParams.set("page", page);
+  if (portal.pathPage) u.pathname = u.pathname.replace(/\/?$/, "/") + "_l" + page;
+  else u.searchParams.set(portal.pageParam, page);
   return u.toString();
 }
 
@@ -773,7 +846,12 @@ async function fetchViaProxy(target, base, key) {
     clearTimeout(timer);
   }
   const body = await r.text();
-  if (r.headers.get("X-Proxy-Error")) throw new Error("proxy: " + body.slice(0, 200));
+  if (r.headers.get("X-Proxy-Error")) {
+    if (/^Host niedozwolony/.test(body)) {
+      throw new Error("Twoje proxy nie obsługuje jeszcze tego portalu: wklej aktualny kod workera (Ustawienia → Proxy → Instrukcja) albo uruchom ponownie lokalne proxy");
+    }
+    throw new Error("proxy: " + body.slice(0, 200));
+  }
   if (!r.ok) {
     const hint = r.status === 403 || r.status === 429 ? " (prawdopodobnie blokada antybot, ustaw rzadsze sprawdzanie)" : "";
     throw new Error(`portal odpowiedział HTTP ${r.status}${hint}`);
@@ -782,7 +860,155 @@ async function fetchViaProxy(target, base, key) {
 }
 
 /* ============================================================
-   Wyciąganie ogłoszeń ze stron portali
+   Wyciąganie danych ze stron: pomocnicze
+   ============================================================ */
+const num = v => {
+  if (v == null || v === "") return null;
+  const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[\s ]/g, "").replace(",", "."));
+  return isFinite(n) ? n : null;
+};
+// pierwsza liczba z tekstu, np. „2 450 zł” -> 2450, „44,50 m²” -> 44.5
+const digits = s => { const m = String(s ?? "").replace(/[\s ]/g, "").match(/\d+(?:[.,]\d+)?/); return m ? num(m[0]) : null; };
+const roomsLabel = n => (n ? `${n} ${plural(n, "pokój", "pokoje", "pokoi")}` : "");
+const areaLabel = n => (n ? `${String(Math.round(n * 100) / 100).replace(".", ",")} m²` : "");
+const endOfDay = ts => (ts ? ts + DAY - 1 : 0); // portal podaje samą datę: „świeże” do końca tego dnia
+const textOf = el => (el?.textContent || "").replace(/\s+/g, " ").trim();
+const htmlDoc = html => new DOMParser().parseFromString(html, "text/html"); // bez uruchamiania skryptów i ładowania obrazków
+
+const PL_MONTHS = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+/** „dzisiaj 16:19”, „wczoraj 15:17”, „29 lis 17:22”, „29 listopada 2026” -> znacznik czasu (0, gdy nie da się odczytać) */
+function plDate(text) {
+  const t = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!t) return 0;
+  const time = t.match(/(\d{1,2}):(\d{2})/);
+  const d = new Date();
+  d.setHours(time ? +time[1] : 0, time ? +time[2] : 0, 0, 0);
+  if (/^(dzisiaj|dziś)/.test(t)) return d.getTime();
+  if (t.startsWith("wczoraj")) return d.getTime() - DAY;
+  const m = t.match(/(\d{1,2}) ([a-ząćęłńóśźż]+)\.?(?: (\d{4}))?/);
+  if (!m) return 0;
+  const mon = PL_MONTHS.findIndex(p => m[2].startsWith(p) || (p === "paź" && m[2].startsWith("paz")));
+  if (mon < 0) return 0;
+  const r = new Date(m[3] ? +m[3] : d.getFullYear(), mon, +m[1], d.getHours(), d.getMinutes());
+  if (!m[3] && r.getTime() > Date.now() + DAY) r.setFullYear(r.getFullYear() - 1); // „29 gru” oglądane w styczniu
+  return r.getTime();
+}
+
+/** Uzupełnia ogłoszenie o wartości domyślne i etykiety (metraż, pokoje, miejsce). */
+function build(a) {
+  const ad = { title: "", url: "", price: "", priceNum: null, rent: "", areaNum: null, roomsNum: null,
+               city: "", district: "", street: "", photo: "", created: 0, bumped: 0, dateOnly: false,
+               promoted: false, fresh: 0, ...a };
+  for (const k of ["title", "city", "district", "street", "photo", "url"]) ad[k] = String(ad[k] || "").replace(/\s+/g, " ").trim();
+  ad.area = ad.area || areaLabel(ad.areaNum);
+  ad.rooms = ad.rooms || roomsLabel(ad.roomsNum);
+  ad.place = ad.place || [ad.city, ad.district, ad.street].filter(Boolean).join(", ");
+  if (!ad.price && ad.priceNum) ad.price = money(ad.priceNum);
+  return ad;
+}
+
+/** Bloki JSON-LD (schema.org) ze strony. */
+function ldBlocks(html) {
+  return [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map(m => { try { return JSON.parse(m[1]); } catch { return null; } })
+    .filter(Boolean);
+}
+
+/** Ogłoszenia z JSON-LD: listy ItemList/RealEstateListing (Domiporta) i AggregateOffer/Offer (Gratka, Nieruchomości-online). */
+function ldListings(html) {
+  const out = [], urls = new Set();
+  const push = (o, offer) => {
+    const url = o.url || offer?.url;
+    if (!url || urls.has(url)) return;
+    urls.add(url);
+    const item = offer?.itemOffered || o.itemOffered || {};
+    const addr = item.address || {};
+    const img = [].concat(o.image || offer?.image || [])[0];
+    out.push({
+      url, name: o.name || offer?.name || "",
+      image: typeof img === "string" ? img : img?.url || "",
+      price: num(offer?.price ?? o.price), currency: offer?.priceCurrency || o.priceCurrency || "PLN",
+      rooms: num(item.numberOfRooms), area: num(item.floorSize?.value),
+      street: addr.streetAddress || "", locality: addr.addressLocality || "", date: o.datePosted || "",
+    });
+  };
+  const walk = o => {
+    if (Array.isArray(o)) return o.forEach(walk);
+    if (!o || typeof o !== "object") return;
+    const types = [].concat(o["@type"] || []);
+    if (types.includes("ListItem") && o.item) return walk(o.item);
+    if (types.includes("RealEstateListing") && o.offers && [].concat(o.offers["@type"] || []).includes("Offer")) return push(o, o.offers);
+    if (types.includes("Offer") && o.url && o.itemOffered) return push(o, o);
+    for (const v of Object.values(o)) if (v && typeof v === "object") walk(v);
+  };
+  ldBlocks(html).forEach(walk);
+  return out;
+}
+
+/** Obiekt JSON przypisany w skrypcie strony, np. `window.__INITIAL_STATE__ = {...}` albo `tilesData: {...}`. */
+function objectAfter(html, marker) {
+  const i = html.indexOf(marker);
+  if (i < 0) return null;
+  const start = html.indexOf("{", i);
+  let depth = 0, inStr = false, j = start;
+  for (; j < html.length; j++) {
+    const c = html.charCodeAt(j);
+    if (inStr) { if (c === 92) j++; else if (c === 34) inStr = false; continue; }
+    if (c === 34) inStr = true;
+    else if (c === 123) depth++;
+    else if (c === 125 && --depth === 0) break;
+  }
+  const raw = html.slice(start, j + 1);
+  try { return JSON.parse(raw); } catch { return JSON.parse(raw.replace(/:undefined\b/g, ":null")); }
+}
+
+/** Dane Nuxt (`__NUXT_DATA__`, format devalue: tablica, w której obiekty wskazują indeksy innych wartości). */
+function nuxtData(html) {
+  const m = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return null;
+  const values = JSON.parse(m[1]);
+  const cache = new Map();
+  const WRAP = new Set(["Reactive", "ShallowReactive", "Ref", "ShallowRef", "EmptyRef", "EmptyShallowRef"]);
+  const hydrate = i => {
+    if (typeof i !== "number" || i < 0) return null;
+    if (cache.has(i)) return cache.get(i);
+    const v = values[i];
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) {
+      if (typeof v[0] === "string") {
+        if (WRAP.has(v[0])) { const r = hydrate(v[1]); cache.set(i, r); return r; }
+        if (v[0] === "Date") return v[1];
+        if (v[0] === "Set") return v.slice(1).map(hydrate);
+        return null; // inne typy specjalne nie są potrzebne
+      }
+      const arr = []; cache.set(i, arr);
+      for (const x of v) arr.push(hydrate(x));
+      return arr;
+    }
+    const obj = {}; cache.set(i, obj);
+    for (const [k, x] of Object.entries(v)) obj[k] = hydrate(x);
+    return obj;
+  };
+  return hydrate(0);
+}
+
+function findObjects(root, test, limit = 2000) {
+  const out = [], visited = new Set(), stack = [root];
+  while (stack.length && out.length < limit) {
+    const o = stack.pop();
+    if (!o || typeof o !== "object" || visited.has(o)) continue;
+    visited.add(o);
+    if (!Array.isArray(o) && test(o)) { out.push(o); continue; }
+    for (const v of Object.values(o)) if (v && typeof v === "object") stack.push(v);
+  }
+  return out;
+}
+
+const noListError = name => new Error(`${name}: nie znaleziono listy ogłoszeń (zmiana wyglądu portalu albo blokada antybot)`);
+const idFromUrl = (url, re = /\/(\d+)(?:\.html)?\/?(?:[?#]|$)/) => (String(url).match(re) || [])[1];
+
+/* ============================================================
+   Parsery portali
    ============================================================ */
 function extractData(html) {
   const s = html.trimStart();
@@ -808,73 +1034,222 @@ function extractData(html) {
   throw new Error("nie znaleziono danych na stronie (zmiana wyglądu portalu albo blokada antybot)");
 }
 
+const OLX_ROOMS = { one: 1, two: 2, three: 3, four: 4 };
+
 function parseOlx(data) {
   const list = data?.listing?.listing?.ads;
-  if (!Array.isArray(list)) throw new Error("OLX: brak listy ogłoszeń w danych strony (zmiana wyglądu portalu?)");
+  if (!Array.isArray(list)) throw noListError("OLX");
   return list.map(a => {
     if (!a || a.id == null || typeof a.title !== "string") return null;
-    const param = key => (Array.isArray(a.params) ? a.params : []).find(p => p && p.key === key)?.value || "";
+    const param = key => (Array.isArray(a.params) ? a.params : []).find(p => p && p.key === key) || {};
     const created = Date.parse(a.createdTime) || 0;
     const bumped = Date.parse(a.lastRefreshTime || a.pushupTime) || 0;
     const photo = typeof a.photos?.[0] === "string" ? a.photos[0].replace(/;s=\d+x\d+/, ";s=400x300") : "";
     const url = /^https?:/.test(a.url || "") ? a.url : a.urlPath ? "https://www.olx.pl" + a.urlPath : "";
-    return {
+    const promoted = a.searchReason === "promoted";
+    return build({
       key: "olx:" + a.id,
-      title: a.title.trim(),
+      title: a.title,
       url,
       price: a.price?.displayValue || money(a.price?.regularPrice?.value, a.price?.regularPrice?.currencyCode),
-      rent: param("rent") ? `+ ${param("rent")} czynsz` : "",
-      area: param("m"),
-      rooms: param("rooms"),
-      place: [a.location?.cityName, a.location?.districtName].filter(Boolean).join(", "),
+      priceNum: num(a.price?.regularPrice?.value),
+      rent: param("rent").value ? `+ ${param("rent").value} czynsz` : "",
+      area: param("m").value || "",
+      areaNum: num(param("m").normalizedValue),
+      rooms: param("rooms").value || "",
+      roomsNum: OLX_ROOMS[param("rooms").normalizedValue] || null,
+      city: a.location?.cityName, district: a.location?.districtName,
       photo,
       created,
       bumped: created && bumped - created > DAY ? bumped : 0,
       // „promoted” = płatne ogłoszenia doklejane na górę wyników bez względu na datę (rotują przy każdym odświeżeniu);
       // ich czas odświeżenia to płatne podbicia, więc o świeżości decyduje tylko data dodania
-      promoted: a.searchReason === "promoted",
-      fresh: a.searchReason === "promoted" ? created : Math.max(created, bumped),
-    };
+      promoted,
+      fresh: promoted ? created : Math.max(created, bumped),
+    });
   }).filter(Boolean);
 }
 
 function parseOtodom(data) {
   const items = data?.props?.pageProps?.data?.searchAds?.items;
-  if (!Array.isArray(items)) throw new Error("Otodom: brak listy ogłoszeń w danych strony (zmiana wyglądu portalu?)");
+  if (!Array.isArray(items)) throw noListError("Otodom");
   return items.map(a => {
     if (!a || a.id == null || typeof a.title !== "string" || !a.slug) return null;
     // wstawki reklamowe („hpr/…”) mają sztuczne id i tytuł skopiowany z innego ogłoszenia
     if (typeof a.href === "string" && !a.href.startsWith("[lang]/ad/")) return null;
     const locs = a.location?.reverseGeocoding?.locations || [];
-    const city = locs.find(l => l.locationLevel === "city_or_village")?.name;
-    const district = locs.find(l => l.locationLevel === "district")?.name;
-    const street = a.location?.address?.street?.name;
     const img = a.images?.[0]?.medium || a.images?.[0]?.url || "";
     const created = Date.parse(a.createdAtFirst || a.dateCreated) || 0;
     const bumped = Date.parse(a.pushedUpAt) || 0;
-    return {
+    return build({
       key: "otodom:" + a.id,
-      title: a.title.trim(),
+      title: a.title,
       url: "https://www.otodom.pl/pl/oferta/" + encodeURIComponent(a.slug),
       price: a.hidePrice ? "Zapytaj o cenę" : money(a.totalPrice?.value, a.totalPrice?.currency),
+      priceNum: a.hidePrice ? null : num(a.totalPrice?.value),
       rent: a.rentPrice?.value ? `+ ${money(a.rentPrice.value, a.rentPrice.currency)} czynsz` : "",
-      area: a.areaInSquareMeters ? `${String(a.areaInSquareMeters).replace(".", ",")} m²` : "",
+      areaNum: num(a.areaInSquareMeters),
       rooms: ROOMS[a.roomsNumber] || "",
-      place: [city, district, street].filter(Boolean).join(", "),
+      roomsNum: Object.keys(ROOMS).indexOf(a.roomsNumber) + 1 || null,
+      city: locs.find(l => l.locationLevel === "city_or_village")?.name,
+      district: locs.find(l => l.locationLevel === "district")?.name,
+      street: a.location?.address?.street?.name,
       photo: /\/image$/.test(img) ? img + ";s=400x300" : img,
       created,
       bumped,
       promoted: !!a.isPromoted,
       fresh: a.isPromoted ? created : Math.max(created, bumped, Date.parse(a.dateCreated) || 0),
-    };
+    });
   }).filter(Boolean);
 }
 
-function parseListings(html, host) {
-  const data = extractData(html);
-  if (isOlx(host)) return parseOlx(data);
-  if (isOtodom(host)) return parseOtodom(data);
-  throw new Error("nieobsługiwany portal: " + host);
+function parseDomiporta(html) {
+  const list = ldListings(html);
+  if (!list.length && !/application\/ld\+json/i.test(html)) throw noListError("Domiporta");
+  return list.map(o => {
+    const id = idFromUrl(o.url);
+    if (!id) return null;
+    const created = Date.parse(o.date) || 0;
+    // tytuł „Mieszkanie … na wynajem: Poznań Nowe Miasto, Malta: Katowicka” zawiera dzielnicę
+    const where = (String(o.name).split(":")[1] || "").trim();
+    // „Piątkowo Piątkowo” / „Nowe Miasto, Malta” -> bez powtórzeń
+    const district = o.locality && where.startsWith(o.locality)
+      ? [...new Set(where.slice(o.locality.length).split(/[\s,]+/).filter(Boolean))].join(" ") : "";
+    return build({
+      key: "domiporta:" + id, title: o.name, url: o.url,
+      price: money(o.price, o.currency), priceNum: o.price, areaNum: o.area, roomsNum: o.rooms,
+      city: o.locality, district, street: o.street, photo: o.image,
+      created, dateOnly: true, fresh: endOfDay(created),
+    });
+  }).filter(Boolean);
+}
+
+function parseGethome(html) {
+  const st = objectAfter(html, "window.__INITIAL_STATE__");
+  const list = st?.offerList?.offers?.offers;
+  if (!Array.isArray(list)) throw noListError("Gethome");
+  return list.map(o => {
+    if (!o?.id || !o.slug) return null;
+    const p = o.property || {}, addr = p.address_details || {}, pic = o.pictures?.[0] || {};
+    const created = Date.parse(o.created_at) || 0;
+    const priceNum = o.show_price === false ? null : num(o.price?.total);
+    return build({
+      key: "gethome:" + o.id, title: o.name, url: `https://gethome.pl/oferta/${o.slug}/`,
+      price: priceNum ? money(priceNum, String(o.price?.currency || "PLN").toUpperCase()) : "Zapytaj o cenę", priceNum,
+      areaNum: num(p.size), roomsNum: num(p.room_number),
+      city: addr.city, district: addr.district, street: addr.street,
+      photo: pic.o_img_500 || pic.o_img_360x171 || "",
+      created, fresh: created,
+    });
+  }).filter(Boolean);
+}
+
+function parseNol(html) {
+  const list = ldListings(html);
+  if (!list.length && !/application\/ld\+json/i.test(html)) throw noListError("Nieruchomości-online");
+  let tiles = {};
+  try { tiles = objectAfter(html, "tilesData:") || {}; } catch (e) { console.warn("Nieruchomości-online: brak tilesData", e); }
+  return list.map(o => {
+    const id = idFromUrl(o.url);
+    if (!id) return null;
+    const t = tiles["a" + id] || {};
+    if (t.isSupplementAd) return null; // ogłoszenia spoza wyszukiwanego obszaru doklejane, gdy wyników jest mało
+    const updated = plDate(t.modDate);
+    const where = String(t.h2 || "").split(",").map(s => s.trim()); // „Jeleniogórska, Grunwald, Poznań, wielkopolskie”
+    return build({
+      key: "nol:" + id, title: t.metaTitle || o.name, url: o.url,
+      price: money(o.price, o.currency), priceNum: o.price, areaNum: o.area, roomsNum: o.rooms,
+      // h2: „ulica, dzielnica, miasto, województwo”; przy 3 częściach pierwsza to dzielnica albo sama ulica
+      city: o.locality, district: where.length >= 4 ? where[1] : where.length === 3 && where[0] !== o.street ? where[0] : "",
+      street: o.street, photo: o.image,
+      bumped: updated, dateOnly: true, fresh: endOfDay(updated),
+    });
+  }).filter(Boolean);
+}
+
+function parseAdresowo(html) {
+  const doc = htmlDoc(html);
+  const cards = [...doc.querySelectorAll("[data-offer-card][data-id]")];
+  if (!cards.length && !doc.querySelector("#offer-list-results")) throw noListError("Adresowo");
+  const ids = new Set();
+  return cards.map(card => {
+    const id = card.getAttribute("data-id");
+    const link = card.querySelector('a[href*="/o/"]') || card.querySelector("a[href]");
+    if (!id || !link || ids.has(id)) return null;
+    ids.add(id);
+    const facts = [...card.querySelectorAll("p.flex-auto")].map(textOf);
+    const priceT = facts.find(t => /zł/.test(t)) || "";
+    // dwie linie lokalizacji: „Poznań” + „Grunwald” albo „Poznań Wilda” + „ul. Robocza 37”
+    const loc = [...link.querySelectorAll("span.line-clamp-1")].map(textOf);
+    const streetLine = /^(ul|al|os|pl)\.|\d/i.test(loc[1] || "");
+    const img = card.querySelector("img");
+    return build({
+      key: "adresowo:" + id,
+      title: img?.getAttribute("alt") || ["Mieszkanie", loc[0], loc[1]].filter(Boolean).join(" "),
+      url: new URL(link.getAttribute("href"), "https://adresowo.pl").href,
+      price: priceT ? money(digits(priceT)) : "", priceNum: digits(priceT),
+      areaNum: digits(facts.find(t => /m²|m2/.test(t))), roomsNum: digits(facts.find(t => /pok/.test(t))),
+      city: streetLine ? String(loc[0]).split(" ")[0] : loc[0],
+      district: streetLine ? String(loc[0]).split(" ").slice(1).join(" ") : loc[1],
+      street: streetLine ? loc[1] : "",
+      photo: img?.getAttribute("src") || "",
+    });
+  }).filter(Boolean);
+}
+
+function parseLento(html) {
+  const doc = htmlDoc(html);
+  const rows = [...doc.querySelectorAll(".tablelist-tr[data-id]")];
+  if (!rows.length && !doc.querySelector(".tablelist, .pagination")) throw noListError("Lento");
+  const ids = new Set();
+  return rows.map(row => {
+    const id = row.getAttribute("data-id");
+    const a = row.querySelector("a.title-list-item");
+    if (!id || !a || ids.has(id)) return null;
+    ids.add(id);
+    const attrs = [...row.querySelectorAll(".list-atrr-item-tab")].map(textOf);
+    const priceT = textOf(row.querySelector(".price-list-item"));
+    const rentT = attrs.find(t => /czynsz/i.test(t));
+    const place = textOf(row.querySelector(".mark-pointer")).split(",").map(s => s.trim());
+    const img = row.querySelector(".thumb-list img") || row.querySelector("img");
+    const created = plDate(textOf(row.querySelector(".data-list-item")));
+    return build({
+      key: "lento:" + id, title: textOf(a), url: a.getAttribute("href"),
+      price: priceT, priceNum: digits(priceT), rent: rentT ? "+ " + rentT : "",
+      areaNum: digits(attrs.find(t => /m2|m²/.test(t))), roomsNum: digits(attrs.find(t => /pok/i.test(t))),
+      city: place[0], district: place[1],
+      photo: img?.getAttribute("data-src") || img?.getAttribute("src") || "", // zdjęcia ładowane leniwie (data-src)
+      created, promoted: row.classList.contains("tablelist-tr-promo"), fresh: created,
+    });
+  }).filter(Boolean);
+}
+
+/** Gratka i Morizon (ten sam system): lista z JSON-LD + daty, wyróżnienia i tytuły z danych Nuxt. */
+function parseGratka(html, portalId) {
+  const name = PORTALS.find(p => p.id === portalId)?.name || portalId;
+  const list = ldListings(html);
+  if (!list.length && !/application\/ld\+json/i.test(html)) throw noListError(name);
+  const meta = {};
+  try {
+    for (const n of findObjects(nuxtData(html), o => "idOnFrontend" in o && "addedAt" in o)) meta[String(n.idOnFrontend)] = n;
+  } catch (e) {
+    console.warn(name + ": brak danych Nuxt", e);
+  }
+  return list.map(o => {
+    const id = idFromUrl(o.url);
+    if (!id) return null;
+    const n = meta[id] || {};
+    const loc = Array.isArray(n.location?.location) ? n.location.location : []; // ["wielkopolskie", "Poznań", "Naramowice"]
+    const created = Date.parse(n.addedAt) || 0, refreshed = Date.parse(n.refreshedAt) || 0;
+    const promoted = !!(n.isHighlighted || n.isTopPromoted);
+    return build({
+      key: `${portalId}:${id}`, title: n.advertisementText || o.name, url: o.url,
+      price: money(o.price, o.currency), priceNum: o.price, areaNum: o.area, roomsNum: o.rooms,
+      city: loc[1], district: loc[2] || (o.locality !== loc[1] ? o.locality : ""), street: n.location?.street || o.street, photo: o.image,
+      created, bumped: refreshed > created ? refreshed : 0, dateOnly: true, promoted,
+      fresh: endOfDay(promoted ? created : Math.max(created, refreshed)),
+    });
+  }).filter(Boolean);
 }
 
 /* ============================================================
@@ -922,13 +1297,15 @@ async function checkSearches() {
     setStatus(`Sprawdzam: ${s.name} (${i + 1}/${searches.length})…`);
     try {
       const host = new URL(s.url).hostname;
+      const portal = portalFor(host);
+      if (!portal) throw new Error("nieobsługiwany portal: " + host);
       const prevCheck = state.checked[s.url] || 0;
       const firstRun = !prevCheck;
       const items = [];
-      const pages = firstRun ? 1 : config.maxPages;
+      const pages = firstRun || !pageable(portal) ? 1 : config.maxPages;
       for (let page = 1; page <= pages; page++) {
         if (page > 1) await sleep(1500);
-        const pageItems = parseListings(await fetchViaProxy(pageUrl(s.url, page)), host);
+        const pageItems = portal.parse(await fetchViaProxy(pageUrl(s.url, page, portal)));
         items.push(...pageItems);
         const organic = pageItems.filter(a => !a.promoted);
         // następna strona tylko wtedy, gdy na tej nie ma żadnego znanego ogłoszenia
@@ -942,7 +1319,11 @@ async function checkSearches() {
             existing.prevPrice = existing.price; // zmiana ceny: pokażemy „było …”
             existing.priceChangedAt = now;
           }
-          Object.assign(existing, { title: it.title, price: it.price, rent: it.rent, photo: it.photo || existing.photo, bumped: it.bumped, lastSeen: now });
+          Object.assign(existing, {
+            title: it.title, price: it.price, priceNum: it.priceNum, rent: it.rent, photo: it.photo || existing.photo, bumped: it.bumped,
+            // pola do grupowania (ogłoszenia zapisane przed ich dodaniem też je dostaną)
+            areaNum: it.areaNum, roomsNum: it.roomsNum, city: it.city, district: it.district, street: it.street, lastSeen: now,
+          });
           continue;
         }
         if (known.has(it.key)) continue; // widziane dawno temu i wypadło z listy
@@ -969,7 +1350,12 @@ async function checkSearches() {
   state.lastCheck = now;
   saveAds();
   saveState();
-  if (found.length) notify(found);
+  if (found.length) {
+    // powiadamiamy tylko o mieszkaniach całkiem nowych: nie o kolejnym portalu z już znanym mieszkaniem
+    const foundKeys = new Set(found.map(a => a.key));
+    const fresh = computeGroups(ads).filter(g => g.keys.every(k => foundKeys.has(k)));
+    if (fresh.length) notify(fresh.map(g => g.rep));
+  }
 }
 
 function schedule() {
@@ -993,9 +1379,139 @@ function notify(found) {
 }
 
 /* ============================================================
+   Grupowanie: to samo mieszkanie wystawione na kilku portalach = jedna karta
+   ============================================================ */
+const STOPWORDS = new Set(("mieszkanie mieszkania mieszkaniu wynajem wynajme wynajecia wynajmu najem najmu do na od dla przy oraz bez " +
+  "pod nad przez ul os al pokoje pokojowe pokojowa pokoj pokoi kawalerka m2 mkw metrow lokal apartament oferta nowe nowa nowy " +
+  "duzy duze jasne jasny ladne ladny komfortowe przytulne balkon balkonem winda centrum blisko").split(" "));
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+// przydomki w nazwach ulic („Zygmunta Starego”, „Dolna Wilda”) są zbyt pospolite, żeby po nich porównywać
+const EPITHETS = new Set("starego wielkiego mlodszego starszego swietego nowego malego dolna gorna nowa stara wielka mala dolny gorny".split(" "));
+// rdzeń nazwy ulicy (ostatnie znaczące słowo bez końcówki), żeby „Jeleniogórska” pasowała do „Jeleniogórskiej” w tytule
+function streetStem(s, place) {
+  const words = norm(s).split(" ").filter(x => x.length >= 3 && !/^(ul|al|os|pl|ulica|aleja|osiedle|plac)$/.test(x) && !/^\d/.test(x));
+  let w = words.pop() || "";
+  while (EPITHETS.has(w) && words.length) w = words.pop();
+  if (w.length < 4 || EPITHETS.has(w)) return "";
+  const stem = w.slice(0, Math.max(4, w.length - 2));
+  return place.includes(stem) ? "" : stem; // „ulica” będąca nazwą dzielnicy (np. Domiporta: „Dolna Wilda”) to nie ulica
+}
+const priceOf = a => a.priceNum ?? (/\d/.test(a.price || "") && /zł|pln/i.test(a.price) ? digits(a.price) : null);
+
+function feat(a) {
+  const portal = String(a.key).split(":")[0];
+  // ogłoszenia OLX/Otodom zapisane przed dodaniem pól city/district/street: odczyt z „miejsca”
+  const parts = String(a.place || "").split(",").map(s => s.trim());
+  const old = portal === "olx" || portal === "otodom";
+  const title = norm(a.title);
+  let rooms = a.roomsNum ?? digits(a.rooms);
+  if (!rooms && /kawaler/i.test(`${a.rooms} ${a.title}`)) rooms = 1;
+  const city = norm(a.city ?? (old ? parts[0] : ""));
+  const district = norm(a.district ?? (old ? parts[1] : ""));
+  const placeWords = new Set(`${city} ${district}`.split(" ").filter(Boolean));
+  return {
+    portal,
+    area: a.areaNum ?? digits(a.area),
+    rooms,
+    price: priceOf(a),
+    city,
+    district,
+    stem: streetStem(a.street ?? (portal === "otodom" ? parts[2] : ""), `${city} ${district}`),
+    words: title.split(" "),
+    // słowa tytułu bez nazw miasta i dzielnicy oraz liczb: same „Poznań Wilda” nie czynią tytułów podobnymi
+    tokens: new Set(title.split(" ").filter(w => w.length >= 3 && !STOPWORDS.has(w) && !placeWords.has(w) && !/^\d+$/.test(w))),
+  };
+}
+
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+
+/** Czy dwa ogłoszenia (z różnych portali) to najpewniej to samo mieszkanie. Celowo ostrożnie: lepiej nie połączyć niż połączyć źle. */
+function sameFlat(x, y) {
+  if (x.portal === y.portal || !x.area || !y.area) return false;
+  const da = Math.abs(x.area - y.area);
+  if (da > Math.max(0.6, x.area * 0.015)) return false;                       // metraż musi się zgadzać
+  if (x.rooms && y.rooms && x.rooms !== y.rooms) return false;
+  if (x.city && y.city && !x.city.startsWith(y.city) && !y.city.startsWith(x.city)) return false; // „poznan” vs „poznan wilda”
+  if (x.price && y.price && Math.max(x.price, y.price) / Math.min(x.price, y.price) > 1.3) return false; // czynsz w cenie lub nie
+  const priceClose = !!(x.price && y.price && Math.abs(x.price - y.price) / Math.max(x.price, y.price) <= 0.05);
+  const priceSame = !!(x.price && y.price && x.price === y.price);
+  const areaExact = da <= 0.1;
+  const street = x.stem && y.stem ? x.stem === y.stem
+    : (x.stem && y.words.some(w => w.startsWith(x.stem))) || (y.stem && x.words.some(w => w.startsWith(y.stem)));
+  const district = !!(x.district && y.district && (x.district.includes(y.district) || y.district.includes(x.district)));
+  const sim = jaccard(x.tokens, y.tokens);
+  if (street && (priceClose || areaExact)) return true;
+  if (sim >= 0.5 && (district || priceClose || street)) return true;
+  if (district && priceSame && areaExact) return true;
+  return false;
+}
+
+function makeGroup(members) {
+  // pierwsze widziane (i ze zdjęciem) ogłoszenie reprezentuje grupę
+  members = [...members].sort((a, b) => (a.firstSeen || 0) - (b.firstSeen || 0) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0));
+  return {
+    key: members[0].key, rep: members[0], members, keys: members.map(m => m.key),
+    firstSeen: Math.min(...members.map(m => m.firstSeen || 0)), // mieszkanie znane z innego portalu nie jest „nowe”
+    created: Math.max(...members.map(m => m.created || 0)),
+  };
+}
+
+function computeGroups(list) {
+  if (!config.group) return list.map(a => makeGroup([a]));
+  const F = list.map(feat);
+  const parent = list.map((_, i) => i);
+  const portals = F.map(f => new Set([f.portal]));
+  const find = i => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const buckets = new Map(); // porównujemy tylko ogłoszenia o podobnym metrażu
+  F.forEach((f, i) => {
+    if (!f.area) return;
+    const b = Math.round(f.area);
+    if (!buckets.has(b)) buckets.set(b, []);
+    buckets.get(b).push(i);
+  });
+  F.forEach((f, i) => {
+    if (!f.area) return;
+    const b = Math.round(f.area);
+    for (const bb of [b - 1, b, b + 1]) for (const j of buckets.get(bb) || []) {
+      if (j <= i) continue;
+      const ri = find(i), rj = find(j);
+      if (ri === rj) continue;
+      if ([...portals[rj]].some(p => portals[ri].has(p))) continue; // najwyżej jedno ogłoszenie z każdego portalu w grupie
+      if (!sameFlat(f, F[j])) continue;
+      parent[rj] = ri;
+      portals[rj].forEach(p => portals[ri].add(p));
+    }
+  });
+  const byRoot = new Map();
+  list.forEach((a, i) => {
+    const r = find(i);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(a);
+  });
+  return [...byRoot.values()].map(makeGroup).sort((g, h) => h.firstSeen - g.firstSeen || h.created - g.created);
+}
+
+/* ============================================================
    Lista ogłoszeń
    ============================================================ */
-const isNew = a => a.firstSeen > state.lastAck && !seen.has(a.key) && !hidden.has(a.key);
+let groupsByKey = new Map(); // ostatnio narysowane grupy (dla przycisków na kartach)
+const gHas = (g, set) => g.keys.some(k => set.has(k));
+const isNew = g => g.firstSeen > state.lastAck && !gHas(g, seen) && !gHas(g, hidden);
+
+/** Przełącza stan (przejrzane/ukryte/obserwowane) dla całej grupy naraz. */
+function toggleGroup(set, key) {
+  const keys = groupsByKey.get(key)?.keys || [key];
+  const on = keys.some(k => set.has(k));
+  keys.forEach(k => (on ? set.delete(k) : set.add(k)));
+  saveState();
+  render();
+}
 
 function setStatus(text) { $("status").textContent = text; }
 
@@ -1015,16 +1531,20 @@ function statusText() {
 function render() {
   const configured = hasSearches();
   const starView = view === "starred";
-  $("welcome").hidden = configured || (starView && starred.size > 0);
+  const groups = computeGroups(ads);
+  groupsByKey = new Map(groups.map(g => [g.key, g]));
+  const starredCount = groups.filter(g => gHas(g, starred)).length;
+
+  $("welcome").hidden = configured || (starView && starredCount > 0);
   $("needs-proxy").hidden = !configured || !!proxyBase();
   // zapisane ogłoszenia (i obserwowane) są widoczne nawet bez proxy, tylko sprawdzanie jest wtedy wyłączone
   $("main-ui").hidden = !ready() && !ads.length;
 
-  const newCount = ads.filter(isNew).length;
+  const newCount = groups.filter(isNew).length;
   document.title = (newCount ? `(${newCount}) ` : "") + "Mieszkania";
   $("count").hidden = !newCount;
   $("count").textContent = `${newCount} ${plural(newCount, "nowe", "nowe", "nowych")}`;
-  $("star-count").textContent = starred.size || "";
+  $("star-count").textContent = starredCount || "";
   if ($("main-ui").hidden) return;
 
   $("check").disabled = checking || !ready();
@@ -1044,48 +1564,67 @@ function render() {
   sel.value = config.searches.some(s => s.id === cur) ? cur : "";
 
   const f = sel.value, mode = $("mode").value;
-  const list = ads.filter(a => {
-    if (f && a.search !== f) return false;
-    if (starView) return starred.has(a.key);
-    if (mode === "hidden") return hidden.has(a.key);
-    if (hidden.has(a.key)) return false;
-    if (mode === "new") return isNew(a);
-    if (mode === "unseen") return !seen.has(a.key);
+  const list = groups.filter(g => {
+    if (f && !g.members.some(m => m.search === f)) return false;
+    if (starView) return gHas(g, starred);
+    if (mode === "hidden") return gHas(g, hidden);
+    if (gHas(g, hidden)) return false;
+    if (mode === "new") return isNew(g);
+    if (mode === "unseen") return !gHas(g, seen);
     return true;
   });
 
   const empty = starView
-    ? (starred.size ? "Brak obserwowanych w tym wyszukiwaniu." : `Nie obserwujesz jeszcze żadnych ogłoszeń. Kliknij ${ICON.star} przy ogłoszeniu, żeby je tu zapisać.`)
+    ? (starredCount ? "Brak obserwowanych w tym wyszukiwaniu." : `Nie obserwujesz jeszcze żadnych ogłoszeń. Kliknij ${ICON.star} przy ogłoszeniu, żeby je tu zapisać.`)
     : ads.length ? "Brak ogłoszeń do pokazania." : checking ? "Pierwsze sprawdzanie…" : "Brak ogłoszeń. Kliknij „Sprawdź teraz”.";
   $("list").innerHTML = list.length ? list.map(adHtml).join("") : `<div class="empty">${empty}</div>`;
 }
 
-function adHtml(a) {
-  const nw = isNew(a), sn = seen.has(a.key), hd = hidden.has(a.key), st = starred.has(a.key);
+/** Data: przy samej dacie (bez godziny) „dzisiaj/wczoraj/1 gru”, przy pełnej „2 h temu”. */
+function whenLabel(ts, dateOnly) {
+  if (!dateOnly) return Date.now() - ts < DAY ? ago(ts) : fmtDate(ts);
+  const day = new Date(ts).setHours(0, 0, 0, 0), today = new Date().setHours(0, 0, 0, 0);
+  return day === today ? "dzisiaj" : day === today - DAY ? "wczoraj" : fmtDate(ts);
+}
+
+function adHtml(g) {
+  const a = g.rep, key = esc(g.key);
+  const nw = isNew(g), sn = gHas(g, seen), hd = gHas(g, hidden), st = gHas(g, starred);
   const tags = [a.area, a.rooms].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`);
   if (a.place) tags.push(`<span class="tag place">${ICON.pin}${esc(a.place)}</span>`);
   const when = [];
-  if (a.firstSeen) when.push("wykryto " + ago(a.firstSeen));
-  if (a.bumped) when.push("odświeżone " + ago(a.bumped));
-  if (a.created) when.push("dodane " + (Date.now() - a.created < DAY ? ago(a.created) : fmtDate(a.created)));
-  const sub = [config.searches.find(s => s.id === a.search)?.name || a.searchName, ...when].filter(Boolean).join(" · ");
+  if (g.firstSeen) when.push("wykryto " + ago(g.firstSeen));
+  if (a.bumped) when.push((a.created ? "odświeżone " : "aktualizacja ") + whenLabel(a.bumped, a.dateOnly));
+  if (a.created) when.push("dodane " + whenLabel(a.created, a.dateOnly));
+  const searchNames = [...new Set(g.members.map(m => config.searches.find(s => s.id === m.search)?.name || m.searchName).filter(Boolean))];
+  const sub = [searchNames.join(", "), ...when].filter(Boolean).join(" · ");
   const photo = safeUrl(a.photo);
-  const was = a.prevPrice && a.prevPrice !== a.price
+
+  // cena: zakres, gdy portale podają różne kwoty
+  const prices = g.members.map(priceOf).filter(Boolean);
+  const lo = Math.min(...prices), hi = Math.max(...prices);
+  const priceText = prices.length > 1 && lo !== hi ? `${fmtNum(lo)}–${fmtNum(hi)} zł` : a.price;
+  const was = g.members.length === 1 && a.prevPrice && a.prevPrice !== a.price
     ? `<small class="was" title="zmiana ${esc(ago(a.priceChangedAt))}">było ${esc(a.prevPrice)}</small>` : "";
+  const srcs = g.members.length > 1 ? `<div class="srcs">${g.members.map(m =>
+    `<a class="src" href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener noreferrer" data-key="${esc(m.key)}" title="${esc(m.title)}">` +
+    `${esc(portalOf(m.key)?.name || "?")}${m.price ? ` <span>${esc(m.price)}</span>` : ""}</a>`).join("")}</div>` : "";
+
   return `<li class="ad${nw ? " new" : ""}${sn ? " seen" : ""}${st ? " starred" : ""}">
-    <a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer" data-key="${esc(a.key)}">
+    <div class="ad-card">
       <div class="thumb">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</div>
       <div class="body">
-        <div class="title">${nw ? '<span class="badge">NOWE</span>' : ""}${esc(a.title)}</div>
+        <div class="title">${nw ? '<span class="badge">NOWE</span>' : ""}<a class="main" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer" data-key="${esc(a.key)}">${esc(a.title)}</a></div>
         ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+        ${srcs}
         <div class="sub">${esc(sub)}</div>
       </div>
-      <div class="price">${esc(a.price)}${was}${a.rent ? `<small>${esc(a.rent)}</small>` : ""}</div>
-    </a>
+      <div class="price">${esc(priceText)}${was}${a.rent ? `<small>${esc(a.rent)}</small>` : ""}</div>
+    </div>
     <div class="actions">
-      <button type="button" class="star${st ? " on" : ""}" data-star="${esc(a.key)}" aria-pressed="${st}" title="${st ? "Przestań obserwować" : "Obserwuj"}" aria-label="${st ? "Przestań obserwować" : "Obserwuj"}">${st ? ICON.starFull : ICON.star}</button>
-      <button type="button" data-seen="${esc(a.key)}" title="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}" aria-label="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}">${sn ? ICON.undo : ICON.check}</button>
-      <button type="button" data-hide="${esc(a.key)}" title="${hd ? "Przywróć" : "Ukryj"}" aria-label="${hd ? "Przywróć" : "Ukryj"}">${hd ? ICON.restore : ICON.x}</button>
+      <button type="button" class="star${st ? " on" : ""}" data-star="${key}" aria-pressed="${st}" title="${st ? "Przestań obserwować" : "Obserwuj"}" aria-label="${st ? "Przestań obserwować" : "Obserwuj"}">${st ? ICON.starFull : ICON.star}</button>
+      <button type="button" data-seen="${key}" title="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}" aria-label="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}">${sn ? ICON.undo : ICON.check}</button>
+      <button type="button" data-hide="${key}" title="${hd ? "Przywróć" : "Ukryj"}" aria-label="${hd ? "Przywróć" : "Ukryj"}">${hd ? ICON.restore : ICON.x}</button>
     </div>
   </li>`;
 }
@@ -1098,25 +1637,11 @@ function markSeen(key) {
 }
 
 $("list").addEventListener("click", e => {
-  const starBtn = e.target.closest("[data-star]");
-  if (starBtn) {
-    const k = starBtn.dataset.star;
-    starred.has(k) ? starred.delete(k) : starred.add(k);
-    saveState(); render();
-    return;
-  }
-  const seenBtn = e.target.closest("[data-seen]");
-  if (seenBtn) {
-    const k = seenBtn.dataset.seen;
-    seen.has(k) ? seen.delete(k) : seen.add(k);
-    saveState(); render();
-    return;
-  }
-  const hideBtn = e.target.closest("[data-hide]");
-  if (hideBtn) {
-    const k = hideBtn.dataset.hide;
-    hidden.has(k) ? hidden.delete(k) : hidden.add(k);
-    saveState(); render();
+  const btn = e.target.closest("[data-star], [data-seen], [data-hide]");
+  if (btn) {
+    if (btn.dataset.star) toggleGroup(starred, btn.dataset.star);
+    else if (btn.dataset.seen) toggleGroup(seen, btn.dataset.seen);
+    else toggleGroup(hidden, btn.dataset.hide);
     return;
   }
   const link = e.target.closest("a[data-key]");
@@ -1156,6 +1681,7 @@ function fillSettings() {
   $("interval").value = String(draft.interval);
   $("max-pages").value = String(draft.maxPages);
   $("notify").checked = draft.notify;
+  $("group").checked = draft.group;
   renderSearchRows();
   setDirty(dirty);
   const seenCount = seen.size, adCount = ads.length;
@@ -1169,7 +1695,7 @@ function renderSearchRows() {
     <div class="search" data-i="${i}">
       <input type="checkbox" data-f="enabled" ${s.enabled ? "checked" : ""} title="Włączone" aria-label="Włączone">
       <input type="text" data-f="name" value="${esc(s.name)}" placeholder="Nazwa" aria-label="Nazwa">
-      <input type="url" class="s-url" data-f="url" value="${esc(s.url)}" placeholder="https://www.otodom.pl/pl/wyniki/…" aria-label="Adres wyszukiwania" spellcheck="false">
+      <input type="url" class="s-url" data-f="url" value="${esc(s.url)}" placeholder="link do wyników wyszukiwania z filtrami" aria-label="Adres wyszukiwania" spellcheck="false">
       <button type="button" class="round" data-remove="${i}" title="Usuń" aria-label="Usuń">${ICON.x}</button>
     </div>`).join("") : `<p class="meta">Brak wyszukiwań. Dodaj pierwsze.</p>`;
 }
@@ -1214,6 +1740,7 @@ $("notify").addEventListener("change", async e => {
     }
   }
 });
+$("group").addEventListener("change", e => { draft.group = e.target.checked; setDirty(true); });
 
 function validateProxyUrl(v) {
   if (!v) return "";
@@ -1323,13 +1850,27 @@ document.addEventListener("click", e => {
     showTab("settings"); // generowanie klucza wpisuje go do pola w Ustawieniach
     if (!$("proxy-help").open) $("proxy-help").showModal();
   }
+  if (act === "portals-help" && !$("portals-help").open) $("portals-help").showModal();
 });
 
-/* ---------- okienko z instrukcją proxy ---------- */
-$("proxy-help").addEventListener("click", e => {
-  // klik w tło (poza treścią) albo w przycisk zamykania
-  if (e.target === e.currentTarget || e.target.closest("[data-close]")) $("proxy-help").close();
-});
+/* ---------- okienka (instrukcja proxy, obsługiwane strony) ---------- */
+for (const dlg of document.querySelectorAll("dialog.modal")) {
+  dlg.addEventListener("click", e => {
+    // klik w tło (poza treścią) albo w przycisk zamykania
+    if (e.target === e.currentTarget || e.target.closest("[data-close]")) dlg.close();
+  });
+}
+
+// lista portali w okienku „Obsługiwane strony” (z tej samej tablicy PORTALS, której używa watcher)
+$("portals-list").innerHTML = PORTALS.map(p => `
+  <li>
+    <div class="portal-head">
+      <b>${esc(p.name)}</b>
+      ${p.experimental ? '<span class="pill pill-soft">eksperymentalnie</span>' : ""}
+      <a href="${esc(p.home)}" target="_blank" rel="noopener noreferrer">otwórz wyszukiwarkę ↗</a>
+    </div>
+    <span class="meta">${esc(p.note || (p.sort ? "sortowanie od najnowszych ustawiam sam" : ""))}</span>
+  </li>`).join("");
 
 $("copy-worker").onclick = async () => {
   const out = $("copy-worker-status");

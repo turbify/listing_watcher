@@ -1,6 +1,6 @@
 // Prywatne proxy CORS dla Listing Watchera — Cloudflare Workers (darmowy plan: 100 tys. zapytań dziennie).
 //
-// Po co: OLX i Otodom nie pozwalają przeglądarce pobierać swoich stron z innej domeny (brak nagłówków CORS),
+// Po co: portale z ogłoszeniami nie pozwalają przeglądarce pobierać swoich stron z innej domeny (brak nagłówków CORS),
 // więc strona na GitHub Pages pobiera je przez to proxy. Proxy niczego nie zapisuje.
 //
 // Instalacja (ok. 3 minuty):
@@ -12,7 +12,9 @@
 //
 // Kontrakt: GET <adres>/?url=<zakodowany URL portalu>&key=<klucz>
 
-const ALLOWED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
+// Portale z ogłoszeniami (razem z subdomenami, np. poznan.lento.pl). Proxy nie pobierze niczego spoza tej listy.
+const ALLOWED_DOMAINS = ["olx.pl", "otodom.pl", "domiporta.pl", "gethome.pl", "nieruchomosci-online.pl",
+                         "adresowo.pl", "lento.pl", "gratka.pl", "morizon.pl"];
 
 const UPSTREAM_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
@@ -36,7 +38,7 @@ function proxyError(message, status) {
 }
 
 function hostAllowed(url) {
-  return url.protocol === "https:" && ALLOWED_HOSTS.includes(url.hostname);
+  return url.protocol === "https:" && ALLOWED_DOMAINS.some(d => url.hostname === d || url.hostname.endsWith("." + d));
 }
 
 export default {
