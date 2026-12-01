@@ -6,114 +6,410 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Mieszkania</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-  :root { --bg:#f6f6f4; --card:#fff; --text:#1d1d1b; --muted:#6f6f68; --line:#e4e4df; --accent:#2f6fde; --new:#e8f0ff;
-          --err-bg:#fde8e8; --err:#8a1c1c; --ok:#1f7a3a; --thumb:#ecece8; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#151515; --card:#1f1f1f; --text:#ececec; --muted:#9a9a9a; --line:#2e2e2e; --accent:#6d9cff; --new:#1c2840;
-            --err-bg:#3a1d1d; --err:#ffb4b4; --ok:#7fd59a; --thumb:#2a2a2a; }
+  :root {
+    color-scheme: light;
+    --bg: #f5f2ea;            /* kremowe tło */
+    --card: #ffffff;
+    --field: #faf8f3;         /* pola formularzy, miniatury */
+    --text: #1e1e1b;
+    --text-2: #4a4842;
+    --muted: #8c887d;
+    --line: #ece7dc;
+    --line-2: #ddd6c6;
+    --green: #d3eacf;         /* pastelowa zieleń: akcje */
+    --green-soft: #eef7eb;
+    --green-ink: #2e6a3e;
+    --yellow: #f7e8a4;        /* pastelowa żółć: nowe ogłoszenia */
+    --yellow-soft: #fdf8e2;
+    --yellow-line: #efdc94;
+    --yellow-ink: #765a0b;
+    --red-soft: #fbe7e3;
+    --red-line: #f3cfc8;
+    --red-ink: #993224;
+    --shadow-sm: 0 1px 2px rgba(64, 54, 24, .05);
+    --shadow: 0 1px 2px rgba(64, 54, 24, .04), 0 12px 32px -14px rgba(64, 54, 24, .16);
+    --shadow-lg: 0 2px 4px rgba(64, 54, 24, .05), 0 20px 40px -16px rgba(64, 54, 24, .24);
+    --r-lg: 24px;
+    --r-md: 16px;
+    --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:860px; margin:0 auto; padding:20px 16px 64px; }
-  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:16px; }
-  h1 { font-size:22px; margin:0; }
-  h2 { font-size:16px; margin:0 0 4px; }
-  .meta, .hint { color:var(--muted); font-size:13px; }
-  .hint { margin:2px 0 10px; }
-  a { color:var(--accent); }
-  .tabs { display:flex; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:3px; }
-  .tabs button { border:0; background:none; padding:6px 14px; border-radius:7px; }
-  .tabs button.active { background:var(--accent); color:#fff; }
-  button, select, input { font:inherit; color:var(--text); }
-  button, select { padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); cursor:pointer; }
-  button:disabled { opacity:.55; cursor:default; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.danger { color:#c62828; }
-  input[type=text], input[type=url], input[type=password] { width:100%; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
-  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  .status { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; margin-bottom:12px; }
-  .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-  .bar .grow { flex:1; }
-  .err { background:var(--err-bg); color:var(--err); padding:9px 12px; border-radius:8px; margin-bottom:8px; font-size:13px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
-  .card p { margin:6px 0; }
-  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh;
+    font: 15px/1.5 var(--font); color: var(--text);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    /* bez tła: kremowy kolor ma <html>, a pejzaż leży pod treścią */
+  }
+  /* akwarelowy pejzaż w tle (SVG w HTML), przyklejony do okna */
+  /* opacity = siła tła: im mniej, tym bardziej pejzaż rozpływa się w kremowym kolorze strony */
+  .landscape { position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; opacity: .25; }
+  .landscape svg { width: 100%; height: 100%; display: block; }
+  main { max-width: 980px; margin: 0 auto; padding: 22px 20px 72px; }
+  a { color: var(--green-ink); text-underline-offset: 2px; }
+  code { font: 12.5px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--field);
+         border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
+  svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+          stroke-linecap: round; stroke-linejoin: round; }
 
-  ul.ads { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-  .ad { position:relative; }
-  .ad > a { display:grid; grid-template-columns:120px minmax(0,1fr) auto; grid-template-areas:"thumb body price";
-            gap:12px; padding:10px; background:var(--card); border:1px solid var(--line);
-            border-radius:12px; text-decoration:none; color:inherit; }
-  .ad > a:hover { border-color:var(--accent); }
-  .ad.new > a { background:var(--new); border-color:var(--accent); }
-  .ad.seen > a { opacity:.55; }
-  .thumb { grid-area:thumb; width:120px; height:84px; border-radius:8px; background:var(--thumb); overflow:hidden; }
-  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
-  .body { grid-area:body; min-width:0; }
-  .title { font-weight:550; overflow-wrap:anywhere; }
-  .badge { display:inline-block; font-size:11px; font-weight:700; color:#fff; background:var(--accent); border-radius:4px; padding:1px 6px; margin-right:6px; vertical-align:2px; }
-  .facts { font-size:13px; margin-top:2px; }
-  .sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
-  .price { grid-area:price; text-align:right; font-weight:650; white-space:nowrap; padding-bottom:30px; }
-  .price small { display:block; font-weight:400; color:var(--muted); font-size:12px; }
-  .actions { position:absolute; right:8px; bottom:8px; display:flex; gap:4px; }
-  .actions button { padding:2px 8px; font-size:13px; line-height:1.4; border-radius:6px; }
-  .empty { color:var(--muted); text-align:center; padding:40px 0; }
+  /* ---------- nagłówek ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+  .logo { width: 36px; height: 36px; border-radius: 11px; background: var(--text); color: #fff; display: grid; place-items: center; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, .8); border: 1px solid var(--line);
+          border-radius: 999px; box-shadow: var(--shadow-sm); backdrop-filter: blur(8px); }
+  .tabs button { border: 0; background: none; box-shadow: none; padding: 8px 18px; color: var(--text-2); }
+  .tabs button:hover { background: var(--field); }
+  .tabs button.active { background: var(--green); color: var(--green-ink); }
+  .tab-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--yellow); color: var(--yellow-ink);
+               font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; }
+  .tab-count:empty { display: none; }
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 20px; }
+  h1 { font-size: 46px; line-height: 1.08; font-weight: 600; letter-spacing: -.035em; margin: 0; }
+  h1 span { color: #a19c90; }
+  h2 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; margin: 0 0 4px; }
 
-  .searches { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
-  .search { display:grid; grid-template-columns:auto 180px 1fr auto; gap:8px; align-items:center; }
-  .field { display:grid; grid-template-columns:150px 1fr; gap:8px; align-items:center; margin-bottom:8px; }
-  .field label { font-size:14px; }
-  .note { font-size:13px; padding:8px 10px; border-radius:8px; margin-top:8px; background:var(--bg); }
-  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px;
-           border-radius:10px; font-size:14px; box-shadow:0 4px 18px rgba(0,0,0,.25); max-width:min(92vw,560px); z-index:10; }
-  #toast.bad { background:#a32020; }
+  /* ---------- pigułki, przyciski, pola ---------- */
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+  .pill-yellow { background: var(--yellow); color: var(--yellow-ink); }
+  .chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: var(--card);
+          border: 1px solid var(--line); color: var(--text-2); font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-sm); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #86c482; box-shadow: 0 0 0 4px var(--green-soft); }
+  .chip.busy .dot { background: #e4c24a; box-shadow: 0 0 0 4px var(--yellow-soft); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  button, select, input { font: inherit; color: var(--text); }
+  button, select {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+    font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow-sm);
+    transition: background .15s, border-color .15s, box-shadow .15s, transform .15s, color .15s;
+  }
+  button:hover { border-color: var(--line-2); background: #fffdf8; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .6; cursor: default; transform: none; }
+  button.primary { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+  button.primary:hover { background: #c4e2bf; border-color: #c4e2bf; }
+  button.danger { color: var(--red-ink); }
+  button.danger:hover { background: var(--red-soft); border-color: var(--red-line); }
+  button.round { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 40px; font-weight: 500;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a4842' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
+  }
+  input[type=text], input[type=url], input[type=password] {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--field);
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  input:hover { border-color: var(--line-2); }
+  input:focus { background: #fff; }
+  input::placeholder { color: #b0ab9f; }
+  input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--green-ink); cursor: pointer; }
+  :is(input, select, button):focus-visible { outline: none; border-color: #8fca8b; box-shadow: 0 0 0 3px rgba(143, 202, 139, .5); }
 
-  @media (max-width: 600px) {
-    .ad > a { grid-template-columns:88px minmax(0,1fr); grid-template-areas:"thumb body" "thumb price"; gap:4px 10px; }
-    .thumb { width:88px; height:72px; }
-    .price { text-align:left; padding-bottom:0; padding-right:90px; min-height:28px; }
-    .search { grid-template-columns:auto 1fr auto; }
-    .search .s-url { grid-column:1 / -1; }
-    .field { grid-template-columns:1fr; gap:4px; }
+  /* ---------- karty ---------- */
+  .card { background: rgba(255, 255, 255, .93); border: 1px solid rgba(0, 0, 0, .03); border-radius: var(--r-lg); padding: 22px 24px;
+          margin-bottom: 14px; box-shadow: var(--shadow); }
+  .card p { margin: 6px 0; color: var(--text-2); }
+  .card.hello { background: linear-gradient(135deg, var(--yellow-soft), #fff 50%, var(--green-soft)); padding: 30px; }
+  .card.hello h2 { font-size: 26px; letter-spacing: -.025em; margin-bottom: 8px; }
+  .card.hello .row { margin-top: 18px; }
+  .meta, .hint { color: var(--muted); font-size: 13px; }
+  .hint { margin: 2px 0 16px; line-height: 1.55; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .err { display: flex; gap: 8px; background: var(--red-soft); border: 1px solid var(--red-line); color: var(--red-ink);
+         padding: 10px 16px; border-radius: 16px; margin-bottom: 8px; font-size: 13.5px; }
+
+  /* ---------- lista ogłoszeń ---------- */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .bar .grow { flex: 1; }
+  #check:disabled svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  ul.ads { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ad { position: relative; }
+  .ad > a {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-areas: "thumb body price";
+    gap: 18px; padding: 12px; background: var(--card); border: 1px solid rgba(0, 0, 0, .03);
+    border-radius: var(--r-lg); text-decoration: none; color: inherit; box-shadow: var(--shadow);
+    transition: box-shadow .2s, transform .2s, opacity .2s;
+  }
+  .ad > a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .ad.new > a { background: var(--yellow-soft); border-color: var(--yellow-line); }
+  .ad.seen > a { opacity: .55; }
+  .ad.seen > a:hover { opacity: .9; }
+  .thumb { grid-area: thumb; width: 150px; height: 110px; border-radius: var(--r-md); background: var(--field); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .body { grid-area: body; min-width: 0; padding-top: 4px; }
+  .title { font-weight: 650; font-size: 15.5px; line-height: 1.38; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; color: var(--yellow-ink);
+           background: var(--yellow); border-radius: 999px; padding: 2px 9px; margin-right: 8px; vertical-align: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 11px;
+         border-radius: 999px; background: var(--green-soft); color: var(--green-ink); }
+  .tag.place { background: var(--field); color: var(--text-2); font-weight: 500; }
+  .tag svg.i { width: 13px; height: 13px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 9px; }
+  .price { grid-area: price; min-width: 128px; text-align: right; font-weight: 700; font-size: 19px; letter-spacing: -.02em;
+           white-space: nowrap; padding: 4px 6px 44px 0; }
+  .price small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; letter-spacing: 0; margin-top: 2px; }
+  .price small.was { text-decoration: line-through; }
+  .actions { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+  .actions button { width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--text-2); }
+  .actions button:hover { background: var(--green-soft); border-color: var(--green); color: var(--green-ink); }
+  .actions button[data-hide]:hover { background: var(--red-soft); border-color: var(--red-line); color: var(--red-ink); }
+  .actions button.star:hover { background: var(--yellow-soft); border-color: var(--yellow-line); color: var(--yellow-ink); }
+  .actions button.star.on { background: var(--yellow); border-color: var(--yellow-line); color: #b8860b; }
+  .empty { color: var(--muted); text-align: center; padding: 56px 16px; background: rgba(255, 255, 255, .7);
+           border-radius: var(--r-lg); }
+  .empty svg.i { width: 16px; height: 16px; vertical-align: -3px; }
+
+  /* ---------- ustawienia ---------- */
+  .searches { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .search { display: grid; grid-template-columns: auto 190px 1fr auto; gap: 10px; align-items: center; }
+  .field { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .field label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+  label.row { cursor: pointer; font-size: 14px; color: var(--text-2); margin-top: 6px; flex-wrap: nowrap; }
+  label.row input[type=checkbox] { flex: none; }
+  .savebar { position: sticky; bottom: 16px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+             width: fit-content; max-width: 100%; padding: 8px; margin: 6px 0 20px; background: rgba(255, 255, 255, .88);
+             backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-lg); }
+  #dirty { padding: 0 10px; color: var(--yellow-ink); font-weight: 600; font-size: 13px; }
+  #dirty:empty { display: none; }
+
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .card-head h2 { margin: 0; }
+  button.small { padding: 6px 14px; font-size: 13px; gap: 6px; }
+  button.small svg.i { width: 16px; height: 16px; }
+
+  /* ---------- okienko z instrukcją ---------- */
+  dialog.modal { width: min(680px, calc(100vw - 24px)); max-height: min(88vh, 920px); padding: 0; border: 0; border-radius: 28px;
+                 background: #fffdf8; color: var(--text); box-shadow: 0 30px 80px -20px rgba(40, 34, 14, .38); }
+  dialog.modal::backdrop { background: rgba(40, 36, 24, .28); backdrop-filter: blur(4px); }
+  .modal-body { position: relative; padding: 28px 30px 24px; }
+  .modal-close { position: absolute; top: 18px; right: 18px; }
+  .modal h2 { font-size: 24px; letter-spacing: -.025em; margin: 0 52px 8px 0; }
+  .modal .lead { color: var(--text-2); margin: 0 0 18px; line-height: 1.6; }
+  .option { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; }
+  .option-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .option h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .option-head .pill { padding: 3px 10px; font-size: 12px; }
+  .option > .meta { margin: 4px 0 0; }
+  .pill-green { background: var(--green); color: var(--green-ink); }
+  .pill-soft { background: var(--field); color: var(--text-2); border: 1px solid var(--line); }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 38px; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%;
+                        background: var(--green-soft); color: var(--green-ink); font-weight: 700; font-size: 13px;
+                        display: grid; place-items: center; }
+  .steps b { color: var(--text); font-weight: 650; }
+  .steps .row { margin-top: 8px; }
+  #gen-key-out { user-select: all; word-break: break-all; }
+  .modal .note { background: var(--yellow-soft); border: 1px solid var(--yellow-line); color: var(--text-2);
+                 padding: 10px 14px; border-radius: 14px; font-size: 13.5px; margin: 14px 0; }
+  .modal-foot { justify-content: flex-end; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #fff;
+           padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
+           max-width: min(92vw, 620px); z-index: 10; }
+  #toast.bad { background: var(--red-ink); }
+
+  @media (max-width: 640px) {
+    main { padding: 16px 14px 64px; }
+    .top { margin-bottom: 20px; }
+    .tabs button { padding: 7px 14px; }
+    h1 { font-size: 30px; }
+    .hero { margin-bottom: 16px; }
+    .toolbar .chip { flex: 1 1 auto; font-size: 12.5px; padding: 8px 12px; }
+    .bar select { flex: 1 1 0; min-width: 0; }
+    .bar .grow { display: none; }
+    .bar #ack { flex: 1 1 100%; }
+    .card { padding: 18px; }
+    .card.hello { padding: 22px; }
+    .ad > a { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "thumb body" "price price"; gap: 10px 14px; }
+    .thumb { width: 96px; height: 88px; }
+    .price { min-width: 0; text-align: left; padding: 0 136px 0 4px; min-height: 36px; }
+    /* na wąskim ekranie zakładki zajmują cały wiersz, logo jest zbędne */
+    .brand { display: none; }
+    .tabs { flex: 1; }
+    .tabs button { flex: 1 1 0; padding: 8px 4px; font-size: 13px; gap: 5px; }
+    .search { grid-template-columns: auto 1fr auto; }
+    .search .s-url { grid-column: 1 / -1; }
+    .field { grid-template-columns: 1fr; gap: 4px; }
+    .savebar { border-radius: 22px; }
+    .modal-body { padding: 22px 18px 18px; }
+    .modal h2 { font-size: 21px; }
+    .option { padding: 16px 14px; }
+    .steps > li { padding-left: 34px; }
   }
 </style>
 </head>
 <body>
+<!-- Tło: akwarelowy pejzaż. Kształty wzgórz dostają filtry: nierówne krawędzie (turbulencja + przemieszczenie),
+     ziarno pigmentu, ciemniejszy brzeg plamy jak w akwareli i fakturę papieru na wierzchu. -->
+<div class="landscape" aria-hidden="true">
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3ee"/>
+      <stop offset=".38" stop-color="#f7f3e8"/>
+      <stop offset=".62" stop-color="#f6f0df"/>
+      <stop offset="1" stop-color="#f1f0e0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#fbe7a2" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#fbeab4" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#fbeab4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="wc-a" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".007 .02" numOctaves="3" seed="2" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1.4" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="9" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.25" result="grainA"/>
+      <feComposite in="soft" in2="grainA" operator="in" result="textured"/>
+      <feMorphology in="soft" operator="erode" radius="3" result="inner"/>
+      <feComposite in="soft" in2="inner" operator="out" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation="1.6" result="edgeSoft"/>
+      <feMerge><feMergeNode in="textured"/><feMergeNode in="edgeSoft"/></feMerge>
+    </filter>
+    <filter id="wc-b" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .025" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1.2" result="soft"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="21" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 1.25" result="grainA"/>
+      <feComposite in="soft" in2="grainA" operator="in" result="textured"/>
+      <feMorphology in="soft" operator="erode" radius="3" result="inner"/>
+      <feComposite in="soft" in2="inner" operator="out" result="edge"/>
+      <feGaussianBlur in="edge" stdDeviation="1.4" result="edgeSoft"/>
+      <feMerge><feMergeNode in="textured"/><feMergeNode in="edgeSoft"/></feMerge>
+    </filter>
+    <filter id="wc-far" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .018" numOctaves="3" seed="13" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="3.2"/>
+    </filter>
+    <filter id="wc-tree" x="-50%" y="-50%" width="200%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="1"/>
+    </filter>
+    <filter id="cloud" x="-30%" y="-100%" width="160%" height="300%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .04" numOctaves="2" seed="31" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="40" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+      <feGaussianBlur in="shape" stdDeviation="11"/>
+    </filter>
+    <filter id="wash" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".0025 .004" numOctaves="2" seed="17"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .96  0 0 0 0 .89  0 0 0 0 .66  0 0 0 1.1 -.5"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .42  0 0 0 0 .37  0 0 0 0 .28  0 0 0 .5 -.17"/>
+    </filter>
+  </defs>
+
+  <!-- niebo, delikatne plamy farby i słońce -->
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" filter="url(#wash)" opacity=".35"/>
+  <circle cx="1220" cy="320" r="300" fill="url(#glow)"/>
+  <circle cx="1220" cy="320" r="62" fill="#f8e29a" opacity=".45" filter="url(#wc-tree)"/>
+
+  <!-- chmury -->
+  <g fill="#fffdf6" filter="url(#cloud)">
+    <ellipse cx="300" cy="175" rx="230" ry="30" opacity=".9"/>
+    <ellipse cx="460" cy="205" rx="150" ry="20" opacity=".8"/>
+    <ellipse cx="1380" cy="150" rx="190" ry="26" opacity=".85"/>
+    <ellipse cx="900" cy="110" rx="120" ry="16" opacity=".6"/>
+  </g>
+
+  <!-- ptaki -->
+  <g fill="none" stroke="#8f9a8c" stroke-width="1.6" stroke-linecap="round" opacity=".45">
+    <path d="M980 236q7-7 14 0q7-7 14 0"/>
+    <path d="M1018 258q5-5 10 0q5-5 10 0"/>
+    <path d="M1046 230q4-4 8 0q4-4 8 0"/>
+  </g>
+
+  <!-- dalekie góry -->
+  <path filter="url(#wc-far)" fill="#d2ddda" opacity=".6"
+        d="M-100 610C40 590 120 540 210 548C290 556 330 590 410 575C500 558 560 500 650 505C740 510 790 560 880 560C960 560 1010 520 1090 515C1180 510 1230 560 1320 555C1400 550 1460 515 1540 520C1600 524 1650 545 1700 550V1000H-100Z"/>
+  <path filter="url(#wc-a)" fill="#cfdfcf" opacity=".55"
+        d="M-100 660C60 630 170 615 300 640C420 662 520 640 640 628C760 616 860 650 980 655C1100 660 1200 620 1320 618C1440 616 1560 650 1700 640V1000H-100Z"/>
+
+  <!-- wzgórza: zieleń, drzewa na grzbiecie, pastelowe żółte pole, pierwszy plan -->
+  <path filter="url(#wc-b)" fill="#d6e8c5" opacity=".85"
+        d="M-100 740C100 690 280 700 440 725C600 750 720 720 880 705C1040 690 1180 720 1320 735C1460 750 1580 720 1700 710V1000H-100Z"/>
+  <g filter="url(#wc-tree)" fill="#b3cea4" opacity=".75">
+    <ellipse cx="352" cy="696" rx="18" ry="24"/>
+    <ellipse cx="378" cy="690" rx="22" ry="30"/>
+    <ellipse cx="404" cy="700" rx="16" ry="22"/>
+    <ellipse cx="815" cy="692" rx="20" ry="26"/>
+    <ellipse cx="1062" cy="681" rx="7" ry="30" fill="#a6c398"/>
+    <ellipse cx="1080" cy="678" rx="8" ry="34" fill="#a6c398"/>
+    <ellipse cx="1098" cy="684" rx="7" ry="28" fill="#a6c398"/>
+    <ellipse cx="1252" cy="707" rx="20" ry="26"/>
+    <ellipse cx="1278" cy="715" rx="15" ry="20"/>
+  </g>
+  <path filter="url(#wc-a)" fill="#f4e8b0" opacity=".7"
+        d="M-100 815C150 785 400 800 650 792C900 784 1100 770 1350 785C1500 794 1600 790 1700 785V1000H-100Z"/>
+  <path filter="url(#wc-b)" fill="#c6ddb8" opacity=".7"
+        d="M-100 880C100 830 300 835 520 870C640 890 700 920 760 1000H-100Z"/>
+  <path filter="url(#wc-a)" fill="#c0d9b2" opacity=".65"
+        d="M600 1000C760 900 980 860 1200 865C1400 870 1560 900 1700 880V1000Z"/>
+
+  <!-- faktura papieru -->
+  <rect width="1600" height="1000" filter="url(#paper)" opacity=".55"/>
+</svg>
+</div>
 <main>
-  <header>
-    <h1>Mieszkania <span id="count" class="meta"></span></h1>
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5h4v5"/></svg></span>
+      Watcher
+    </div>
     <nav class="tabs" role="tablist">
       <button type="button" role="tab" data-tab="list" class="active">Ogłoszenia</button>
+      <button type="button" role="tab" data-tab="starred">Obserwowane<span class="tab-count" id="star-count"></span></button>
       <button type="button" role="tab" data-tab="settings">Ustawienia</button>
     </nav>
   </header>
 
+  <div class="hero">
+    <h1>Mieszkania <span>na wynajem</span></h1>
+    <span id="count" class="pill pill-yellow" hidden></span>
+  </div>
+
   <!-- ================= OGŁOSZENIA ================= -->
   <section id="tab-list">
-    <div id="welcome" class="card" hidden>
+    <div id="welcome" class="card hello" hidden>
       <h2>Witaj!</h2>
       <p>Ta strona niczego nie przechowuje na serwerze. Konfiguracja, lista ogłoszeń i to, co już przejrzałeś,
          zapisują się <b>tylko w tej przeglądarce</b>. Inne osoby odwiedzające stronę widzą pustą aplikację.</p>
       <p>Ogłoszenia są sprawdzane, <b>gdy ta strona jest otwarta</b> (także w karcie w tle).</p>
-      <div class="row" style="margin-top:10px">
+      <div class="row">
         <button type="button" class="primary" data-action="import">Wczytaj plik konfiguracji</button>
         <button type="button" data-action="goto-settings">Skonfiguruj ręcznie</button>
       </div>
     </div>
-    <div id="needs-proxy" class="card" hidden>
+    <div id="needs-proxy" class="card hello" hidden>
       <h2>Brakuje proxy</h2>
       <p>OLX i Otodom nie pozwalają przeglądarce pobierać swoich stron bezpośrednio z innej domeny, dlatego strona korzysta
          z Twojego prywatnego proxy (darmowy Cloudflare Worker albo lokalny skrypt Node).</p>
-      <div class="row"><button type="button" class="primary" data-action="goto-settings">Ustaw proxy</button></div>
+      <div class="row">
+        <button type="button" class="primary" data-action="goto-settings">Ustaw proxy</button>
+        <button type="button" data-action="proxy-help">Instrukcja</button>
+      </div>
     </div>
 
     <div id="main-ui" hidden>
-      <div class="status">
-        <span class="meta" id="status"></span>
-        <button type="button" id="check">Sprawdź teraz</button>
+      <div class="toolbar">
+        <span class="chip" id="status-chip"><span class="dot"></span><span id="status"></span></span>
+        <button type="button" id="check"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Sprawdź teraz</button>
       </div>
       <div id="errors"></div>
       <div class="bar">
@@ -138,13 +434,16 @@
       <p class="hint">Ustaw filtry na OLX lub Otodom i skopiuj adres z paska przeglądarki. Sortowanie „od najnowszych” ustawię
          automatycznie, bez niego nowe ogłoszenia mogą nie trafić na pierwszą stronę wyników.</p>
       <div class="searches" id="searches"></div>
-      <button type="button" id="add-search">+ Dodaj wyszukiwanie</button>
+      <button type="button" id="add-search"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Dodaj wyszukiwanie</button>
     </div>
 
     <div class="card">
-      <h2>Proxy</h2>
-      <p class="hint">Adres Twojego proxy: <a href="proxy/cloudflare-worker.js" target="_blank" rel="noopener">Cloudflare Worker</a>
-         (instrukcja w pliku) albo lokalne <code>node proxy/local-proxy.mjs</code> → <code>http://localhost:8787</code>.</p>
+      <div class="card-head">
+        <h2>Proxy</h2>
+        <button type="button" class="small" data-action="proxy-help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.6c-.7.4-1.2.9-1.2 1.7v.4"/><path d="M12 17.2h.01"/></svg>Instrukcja</button>
+      </div>
+      <p class="hint">Prywatny pośrednik, przez który strona pobiera ogłoszenia (OLX i Otodom blokują pobieranie z innych stron).
+         Nie wiesz, co tu wpisać? Kliknij <b>Instrukcja</b>.</p>
       <div class="field"><label for="proxy-url">Adres proxy</label><input type="url" id="proxy-url" placeholder="https://lw-proxy.twoje-konto.workers.dev" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label for="proxy-key">Klucz (opcjonalnie)</label><input type="password" id="proxy-key" placeholder="ten sam co KEY w workerze" autocomplete="off"></div>
       <div class="row"><button type="button" id="test-proxy">Testuj proxy</button><span class="meta" id="proxy-result"></span></div>
@@ -169,10 +468,10 @@
       <label class="row"><input type="checkbox" id="notify"> Powiadomienia przeglądarki o nowych ogłoszeniach</label>
     </div>
 
-    <div class="row" style="margin-bottom:24px">
+    <div class="savebar">
       <button type="button" class="primary" id="save">Zapisz ustawienia</button>
       <button type="button" id="revert">Cofnij zmiany</button>
-      <span class="meta" id="dirty"></span>
+      <span id="dirty"></span>
     </div>
 
     <div class="card">
@@ -197,6 +496,58 @@
   </section>
 </main>
 
+<!-- ================= INSTRUKCJA PROXY ================= -->
+<dialog id="proxy-help" class="modal" aria-labelledby="proxy-help-title">
+  <div class="modal-body">
+    <button type="button" class="round modal-close" data-close aria-label="Zamknij"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h2 id="proxy-help-title">Jak ustawić proxy</h2>
+    <p class="lead">OLX i Otodom nie pozwalają innym stronom pobierać swoich ogłoszeń bezpośrednio z przeglądarki.
+       Proxy to Twój mały, prywatny pośrednik: pobiera stronę portalu za Ciebie i oddaje ją watcherowi.
+       Niczego nie zapisuje i przepuszcza tylko <b>olx.pl</b> i <b>otodom.pl</b>.</p>
+
+    <section class="option">
+      <div class="option-head"><h3>Cloudflare Worker</h3><span class="pill pill-green">zalecane</span></div>
+      <p class="meta">Za darmo (100 tys. zapytań dziennie), ok. 3 minuty, działa na każdym urządzeniu, także na telefonie.</p>
+      <ol class="steps">
+        <li>Załóż darmowe konto na <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer">dash.cloudflare.com</a>.</li>
+        <li>Wejdź w <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Create Worker</b> (szablon „Hello World”).
+            Nazwij go np. <code>lw-proxy</code> i kliknij <b>Deploy</b>.</li>
+        <li>Kliknij <b>Edit code</b>, usuń cały przykładowy kod i wklej kod proxy, a potem kliknij <b>Deploy</b>.
+          <div class="row">
+            <button type="button" class="small" id="copy-worker">Kopiuj kod workera</button>
+            <a href="proxy/cloudflare-worker.js" target="_blank" rel="noopener">podgląd kodu</a>
+            <span class="meta" id="copy-worker-status" role="status"></span>
+          </div></li>
+        <li><b>Klucz</b> (zalecane, żeby nikt inny nie korzystał z Twojego proxy): w workerze wejdź w
+            <b>Settings</b> → <b>Variables and Secrets</b> → <b>Add</b>. Typ <b>Secret</b>, nazwa <code>KEY</code>,
+            wartość: klucz poniżej. Zatwierdź przyciskiem <b>Deploy</b>.
+          <div class="row">
+            <button type="button" class="small" id="gen-key">Wygeneruj klucz</button>
+            <code id="gen-key-out" hidden></code>
+            <span class="meta" id="gen-key-status" role="status"></span>
+          </div></li>
+        <li>Skopiuj adres workera (np. <code>https://lw-proxy.twoje-konto.workers.dev</code>) i wklej go w pole <b>Adres proxy</b>.</li>
+        <li>Kliknij <b>Testuj proxy</b>, a potem <b>Zapisz ustawienia</b>.</li>
+      </ol>
+    </section>
+
+    <section class="option">
+      <div class="option-head"><h3>Lokalnie na komputerze</h3><span class="pill pill-soft">bez konta</span></div>
+      <p class="meta">Działa tylko na tym komputerze i tylko wtedy, gdy skrypt jest uruchomiony. Używa Twojego domowego IP.</p>
+      <ol class="steps">
+        <li>Zainstaluj <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer">Node.js</a> (wersja 18 lub nowsza).</li>
+        <li>Pobierz to repozytorium i w jego folderze uruchom <code>node proxy/local-proxy.mjs</code></li>
+        <li>Otwórz <code>http://localhost:8787</code>. Pole „Adres proxy” zostaw puste, strona sama użyje lokalnego proxy.
+            Uwaga: ta wersja ma osobne ustawienia niż strona na GitHub Pages, przenieś je eksportem i importem.</li>
+      </ol>
+    </section>
+
+    <p class="note">🔒 Adres i klucz proxy zapisują się tylko w tej przeglądarce. Wyeksportuj konfigurację do pliku,
+       żeby nie stracić ich przy czyszczeniu danych przeglądarki.</p>
+    <div class="row modal-foot"><button type="button" class="primary" data-close>Rozumiem</button></div>
+  </div>
+</dialog>
+
 <input type="file" id="file" accept=".json,application/json" hidden>
 <div id="toast" hidden></div>
 
@@ -216,6 +567,16 @@ const DAY = 86400000;
 // Margines pokrywa opóźnienie indeksowania wyszukiwarki portalu i różnice zegarów.
 const FRESH_GRACE = 3 * 3600000;
 const SUPPORTED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
+const svgIcon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  check: svgIcon('<path d="M20 6 9 17l-5-5"/>'),
+  x: svgIcon('<path d="M18 6 6 18M6 6l12 12"/>'),
+  undo: svgIcon('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  restore: svgIcon('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  star: svgIcon('<path d="m12 3.2 2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.7l-5.3 2.9 1.1-5.9-4.4-4.2 6-.8z"/>'),
+  starFull: svgIcon('<path fill="currentColor" d="m12 3.2 2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.7l-5.3 2.9 1.1-5.9-4.4-4.2 6-.8z"/>'),
+  pin: svgIcon('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+};
 const ROOMS = { ONE: "1 pokój", TWO: "2 pokoje", THREE: "3 pokoje", FOUR: "4 pokoje", FIVE: "5 pokoi", SIX: "6 pokoi",
                 SEVEN: "7 pokoi", EIGHT: "8 pokoi", NINE: "9 pokoi", TEN: "10 pokoi", MORE: "10+ pokoi" };
 
@@ -306,13 +667,14 @@ function normalizeState(s) {
     lastCheck: Number(s.lastCheck) || 0,
     seen: arr(s.seen),
     hidden: arr(s.hidden),
+    starred: arr(s.starred),   // obserwowane (gwiazdka)
     known: arr(s.known),
     checked: obj(s.checked),   // adres wyszukiwania -> czas ostatniego udanego sprawdzenia
     errors: obj(s.errors),
   };
 }
 
-let config, state, ads, seen, hidden, known;
+let config, state, ads, seen, hidden, starred, known;
 
 function loadAll() {
   config = normalizeConfig(store.get("config", null));
@@ -320,12 +682,14 @@ function loadAll() {
   ads = (store.get("ads", []) || []).filter(a => a && typeof a.key === "string");
   seen = new Set(state.seen);
   hidden = new Set(state.hidden);
+  starred = new Set(state.starred);
   known = new Set(state.known);
 }
 
 function saveState() {
   state.seen = [...seen].slice(-MAX_SEEN);
   state.hidden = [...hidden].slice(-MAX_SEEN);
+  state.starred = [...starred];
   state.known = [...known].slice(-MAX_KNOWN);
   return store.set("state", state);
 }
@@ -336,7 +700,13 @@ function sortAds() {
 
 function saveAds() {
   sortAds();
-  if (ads.length > MAX_ADS) ads = ads.slice(0, MAX_ADS);
+  if (ads.length > MAX_ADS) {
+    // obserwowane nigdy nie wypadają z listy, przycinamy tylko pozostałe
+    const keep = ads.filter(a => starred.has(a.key));
+    const rest = ads.filter(a => !starred.has(a.key)).slice(0, Math.max(0, MAX_ADS - keep.length));
+    ads = [...keep, ...rest];
+    sortAds();
+  }
   return store.set("ads", ads);
 }
 
@@ -529,11 +899,13 @@ async function runCheck() {
 async function doCheck() {
   checking = true;
   $("check").disabled = true;
+  $("status-chip").classList.add("busy");
   try {
     await checkSearches();
   } finally {
     checking = false;
     $("check").disabled = false;
+    $("status-chip").classList.remove("busy");
     render();
     schedule();
   }
@@ -566,6 +938,10 @@ async function checkSearches() {
       for (const it of items) {
         const existing = byKey.get(it.key);
         if (existing) {
+          if (it.price && existing.price && it.price !== existing.price) {
+            existing.prevPrice = existing.price; // zmiana ceny: pokażemy „było …”
+            existing.priceChangedAt = now;
+          }
           Object.assign(existing, { title: it.title, price: it.price, rent: it.rent, photo: it.photo || existing.photo, bumped: it.bumped, lastSeen: now });
           continue;
         }
@@ -573,7 +949,7 @@ async function checkSearches() {
         // Pierwsze sprawdzenie wyszukiwania tylko zapamiętuje stan (nic nie świeci jako nowe).
         // Potem „nowe” jest tylko to, co dodano/odświeżono po poprzednim sprawdzeniu (patrz FRESH_GRACE).
         const quiet = firstRun || (it.fresh > 0 && it.fresh < prevCheck - FRESH_GRACE);
-        const ad = { ...it, search: s.id, firstSeen: quiet ? 0 : now, lastSeen: now };
+        const ad = { ...it, search: s.id, searchName: s.name, firstSeen: quiet ? 0 : now, lastSeen: now };
         delete ad.promoted;
         delete ad.fresh;
         ads.push(ad);
@@ -638,16 +1014,23 @@ function statusText() {
 
 function render() {
   const configured = hasSearches();
-  $("welcome").hidden = configured;
+  const starView = view === "starred";
+  $("welcome").hidden = configured || (starView && starred.size > 0);
   $("needs-proxy").hidden = !configured || !!proxyBase();
-  $("main-ui").hidden = !ready();
+  // zapisane ogłoszenia (i obserwowane) są widoczne nawet bez proxy, tylko sprawdzanie jest wtedy wyłączone
+  $("main-ui").hidden = !ready() && !ads.length;
 
   const newCount = ads.filter(isNew).length;
   document.title = (newCount ? `(${newCount}) ` : "") + "Mieszkania";
-  $("count").textContent = newCount ? `· ${newCount} ${plural(newCount, "nowe", "nowe", "nowych")}` : "";
-  if (!ready()) return;
+  $("count").hidden = !newCount;
+  $("count").textContent = `${newCount} ${plural(newCount, "nowe", "nowe", "nowych")}`;
+  $("star-count").textContent = starred.size || "";
+  if ($("main-ui").hidden) return;
 
-  setStatus(statusText());
+  $("check").disabled = checking || !ready();
+  setStatus(ready() ? statusText() : "Sprawdzanie wyłączone: brak wyszukiwań albo proxy");
+  $("mode").hidden = starView;
+  $("ack").hidden = starView;
 
   const names = Object.fromEntries(config.searches.map(s => [s.id, s.name]));
   $("errors").innerHTML = Object.entries(state.errors)
@@ -663,6 +1046,7 @@ function render() {
   const f = sel.value, mode = $("mode").value;
   const list = ads.filter(a => {
     if (f && a.search !== f) return false;
+    if (starView) return starred.has(a.key);
     if (mode === "hidden") return hidden.has(a.key);
     if (hidden.has(a.key)) return false;
     if (mode === "new") return isNew(a);
@@ -670,32 +1054,38 @@ function render() {
     return true;
   });
 
-  $("list").innerHTML = list.length ? list.map(adHtml).join("") : `<div class="empty">${
-    ads.length ? "Brak ogłoszeń do pokazania." : checking ? "Pierwsze sprawdzanie…" : "Brak ogłoszeń. Kliknij „Sprawdź teraz”."}</div>`;
+  const empty = starView
+    ? (starred.size ? "Brak obserwowanych w tym wyszukiwaniu." : `Nie obserwujesz jeszcze żadnych ogłoszeń. Kliknij ${ICON.star} przy ogłoszeniu, żeby je tu zapisać.`)
+    : ads.length ? "Brak ogłoszeń do pokazania." : checking ? "Pierwsze sprawdzanie…" : "Brak ogłoszeń. Kliknij „Sprawdź teraz”.";
+  $("list").innerHTML = list.length ? list.map(adHtml).join("") : `<div class="empty">${empty}</div>`;
 }
 
 function adHtml(a) {
-  const nw = isNew(a), sn = seen.has(a.key), hd = hidden.has(a.key);
-  const facts = [a.area, a.rooms, a.place].filter(Boolean).join(" · ");
+  const nw = isNew(a), sn = seen.has(a.key), hd = hidden.has(a.key), st = starred.has(a.key);
+  const tags = [a.area, a.rooms].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`);
+  if (a.place) tags.push(`<span class="tag place">${ICON.pin}${esc(a.place)}</span>`);
   const when = [];
   if (a.firstSeen) when.push("wykryto " + ago(a.firstSeen));
   if (a.bumped) when.push("odświeżone " + ago(a.bumped));
   if (a.created) when.push("dodane " + (Date.now() - a.created < DAY ? ago(a.created) : fmtDate(a.created)));
-  const sub = [config.searches.find(s => s.id === a.search)?.name, ...when].filter(Boolean).join(" · ");
+  const sub = [config.searches.find(s => s.id === a.search)?.name || a.searchName, ...when].filter(Boolean).join(" · ");
   const photo = safeUrl(a.photo);
-  return `<li class="ad${nw ? " new" : ""}${sn ? " seen" : ""}">
+  const was = a.prevPrice && a.prevPrice !== a.price
+    ? `<small class="was" title="zmiana ${esc(ago(a.priceChangedAt))}">było ${esc(a.prevPrice)}</small>` : "";
+  return `<li class="ad${nw ? " new" : ""}${sn ? " seen" : ""}${st ? " starred" : ""}">
     <a href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer" data-key="${esc(a.key)}">
       <div class="thumb">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</div>
       <div class="body">
         <div class="title">${nw ? '<span class="badge">NOWE</span>' : ""}${esc(a.title)}</div>
-        ${facts ? `<div class="facts">${esc(facts)}</div>` : ""}
+        ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
         <div class="sub">${esc(sub)}</div>
       </div>
-      <div class="price">${esc(a.price)}${a.rent ? `<small>${esc(a.rent)}</small>` : ""}</div>
+      <div class="price">${esc(a.price)}${was}${a.rent ? `<small>${esc(a.rent)}</small>` : ""}</div>
     </a>
     <div class="actions">
-      <button type="button" data-seen="${esc(a.key)}" title="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}">${sn ? "↺" : "✓"}</button>
-      <button type="button" data-hide="${esc(a.key)}" title="${hd ? "Przywróć" : "Ukryj"}">${hd ? "Przywróć" : "✕"}</button>
+      <button type="button" class="star${st ? " on" : ""}" data-star="${esc(a.key)}" aria-pressed="${st}" title="${st ? "Przestań obserwować" : "Obserwuj"}" aria-label="${st ? "Przestań obserwować" : "Obserwuj"}">${st ? ICON.starFull : ICON.star}</button>
+      <button type="button" data-seen="${esc(a.key)}" title="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}" aria-label="${sn ? "Oznacz jako nieprzejrzane" : "Oznacz jako przejrzane"}">${sn ? ICON.undo : ICON.check}</button>
+      <button type="button" data-hide="${esc(a.key)}" title="${hd ? "Przywróć" : "Ukryj"}" aria-label="${hd ? "Przywróć" : "Ukryj"}">${hd ? ICON.restore : ICON.x}</button>
     </div>
   </li>`;
 }
@@ -708,6 +1098,13 @@ function markSeen(key) {
 }
 
 $("list").addEventListener("click", e => {
+  const starBtn = e.target.closest("[data-star]");
+  if (starBtn) {
+    const k = starBtn.dataset.star;
+    starred.has(k) ? starred.delete(k) : starred.add(k);
+    saveState(); render();
+    return;
+  }
   const seenBtn = e.target.closest("[data-seen]");
   if (seenBtn) {
     const k = seenBtn.dataset.seen;
@@ -763,7 +1160,8 @@ function fillSettings() {
   setDirty(dirty);
   const seenCount = seen.size, adCount = ads.length;
   $("storage-info").textContent = `Zapisane: ${config.searches.length} ${plural(config.searches.length, "wyszukiwanie", "wyszukiwania", "wyszukiwań")}, ` +
-    `${adCount} ${plural(adCount, "ogłoszenie", "ogłoszenia", "ogłoszeń")} na liście, ${seenCount} ${plural(seenCount, "przejrzane", "przejrzane", "przejrzanych")}, ${hidden.size} ukrytych.`;
+    `${adCount} ${plural(adCount, "ogłoszenie", "ogłoszenia", "ogłoszeń")} na liście, ${starred.size} obserwowanych, ` +
+    `${seenCount} ${plural(seenCount, "przejrzane", "przejrzane", "przejrzanych")}, ${hidden.size} ukrytych.`;
 }
 
 function renderSearchRows() {
@@ -772,7 +1170,7 @@ function renderSearchRows() {
       <input type="checkbox" data-f="enabled" ${s.enabled ? "checked" : ""} title="Włączone" aria-label="Włączone">
       <input type="text" data-f="name" value="${esc(s.name)}" placeholder="Nazwa" aria-label="Nazwa">
       <input type="url" class="s-url" data-f="url" value="${esc(s.url)}" placeholder="https://www.otodom.pl/pl/wyniki/…" aria-label="Adres wyszukiwania" spellcheck="false">
-      <button type="button" data-remove="${i}" title="Usuń" aria-label="Usuń">✕</button>
+      <button type="button" class="round" data-remove="${i}" title="Usuń" aria-label="Usuń">${ICON.x}</button>
     </div>`).join("") : `<p class="meta">Brak wyszukiwań. Dodaj pierwsze.</p>`;
 }
 
@@ -848,7 +1246,7 @@ function finalizeDraft(d) {
 function pruneForConfig() {
   const ids = new Set(config.searches.map(s => s.id));
   const urls = new Set(config.searches.map(s => s.url));
-  ads = ads.filter(a => ids.has(a.search));
+  ads = ads.filter(a => ids.has(a.search) || starred.has(a.key)); // obserwowane zostają nawet po usunięciu wyszukiwania
   for (const u of Object.keys(state.checked)) if (!urls.has(u)) delete state.checked[u];
   for (const id of Object.keys(state.errors)) if (!ids.has(id)) delete state.errors[id];
   saveAds();
@@ -921,7 +1319,47 @@ document.addEventListener("click", e => {
   const act = e.target.closest("[data-action]")?.dataset.action;
   if (act === "import") $("file").click();
   if (act === "goto-settings") showTab("settings");
+  if (act === "proxy-help") {
+    showTab("settings"); // generowanie klucza wpisuje go do pola w Ustawieniach
+    if (!$("proxy-help").open) $("proxy-help").showModal();
+  }
 });
+
+/* ---------- okienko z instrukcją proxy ---------- */
+$("proxy-help").addEventListener("click", e => {
+  // klik w tło (poza treścią) albo w przycisk zamykania
+  if (e.target === e.currentTarget || e.target.closest("[data-close]")) $("proxy-help").close();
+});
+
+$("copy-worker").onclick = async () => {
+  const out = $("copy-worker-status");
+  out.textContent = "Kopiuję…";
+  try {
+    const r = await fetch("proxy/cloudflare-worker.js", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    await navigator.clipboard.writeText(await r.text());
+    out.innerHTML = `<span style="color:var(--green-ink)">✓ Skopiowano, wklej w edytorze Cloudflare</span>`;
+  } catch (e) {
+    out.innerHTML = `<span style="color:var(--red-ink)">Nie udało się skopiować (${esc(e.message)}). Otwórz „podgląd kodu” i skopiuj ręcznie.</span>`;
+  }
+};
+
+$("gen-key").onclick = async () => {
+  if (draft.proxyKey && !confirm("Masz już wpisany klucz. Zastąpić go nowym? Ten sam klucz musisz ustawić w Cloudflare.")) return;
+  const key = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, "0")).join("");
+  draft.proxyKey = key;
+  $("proxy-key").value = key;
+  setDirty(true);
+  $("gen-key-out").textContent = key;
+  $("gen-key-out").hidden = false;
+  const out = $("gen-key-status");
+  try {
+    await navigator.clipboard.writeText(key);
+    out.textContent = "Skopiowano. Wpisany też w pole „Klucz”, pamiętaj o „Zapisz ustawienia”.";
+  } catch {
+    out.textContent = "Wpisany w pole „Klucz”. Skopiuj go z ramki obok, pamiętaj o „Zapisz ustawienia”.";
+  }
+};
 
 $("file").onchange = async e => {
   const file = e.target.files[0];
@@ -950,8 +1388,8 @@ $("file").onchange = async e => {
 };
 
 $("reset-history").onclick = () => {
-  if (!confirm("Wyczyścić listę ogłoszeń i historię przeglądania? Konfiguracja zostanie. Przy następnym sprawdzeniu obecne ogłoszenia zostaną zapamiętane bez oznaczenia NOWE.")) return;
-  ads = []; seen.clear(); hidden.clear(); known.clear();
+  if (!confirm("Wyczyścić listę ogłoszeń i historię przeglądania (także obserwowane)? Konfiguracja zostanie. Przy następnym sprawdzeniu obecne ogłoszenia zostaną zapamiętane bez oznaczenia NOWE.")) return;
+  ads = []; seen.clear(); hidden.clear(); starred.clear(); known.clear();
   state = normalizeState({});
   saveAds(); saveState();
   fillSettings(); render(); schedule();
@@ -971,9 +1409,12 @@ $("reset-all").onclick = () => {
 /* ============================================================
    Zakładki i start
    ============================================================ */
+let view = "list"; // "list" | "starred" | "settings"
+
 function showTab(name) {
+  view = name;
   for (const b of document.querySelectorAll(".tabs button")) b.classList.toggle("active", b.dataset.tab === name);
-  $("tab-list").hidden = name !== "list";
+  $("tab-list").hidden = name === "settings"; // „Obserwowane” to ta sama lista z innym filtrem
   $("tab-settings").hidden = name !== "settings";
   if (name === "settings") openSettings();
   else render();

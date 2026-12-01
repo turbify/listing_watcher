@@ -20,7 +20,13 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT || 8787);
 const KEY = process.env.KEY || "";
-const INDEX_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "index.html");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+// pliki serwowane bez parametru url (tylko ta lista, nic więcej z dysku)
+const STATIC_FILES = {
+  "/": ["index.html", "text/html; charset=utf-8"],
+  "/index.html": ["index.html", "text/html; charset=utf-8"],
+  "/proxy/cloudflare-worker.js": ["proxy/cloudflare-worker.js", "text/javascript; charset=utf-8"], // „Kopiuj kod workera”
+};
 
 const ALLOWED_HOSTS = ["www.olx.pl", "olx.pl", "m.olx.pl", "www.otodom.pl", "otodom.pl"];
 
@@ -55,13 +61,14 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method !== "GET") return proxyError(res, "Dozwolone tylko GET", 405);
 
-  // bez parametru url: serwuj aplikację
+  // bez parametru url: serwuj aplikację (i kod workera dla przycisku „Kopiuj kod workera”)
   if (!reqUrl.searchParams.has("url")) {
-    if (reqUrl.pathname !== "/" && reqUrl.pathname !== "/index.html") return send(res, 404, "Not found");
+    const file = STATIC_FILES[reqUrl.pathname];
+    if (!file) return send(res, 404, "Not found");
     try {
-      return send(res, 200, await readFile(INDEX_FILE), { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return send(res, 200, await readFile(path.join(ROOT, file[0])), { "Content-Type": file[1], "Cache-Control": "no-store" });
     } catch (e) {
-      return send(res, 500, `Nie mogę odczytać index.html: ${e.message}`);
+      return send(res, 500, `Nie mogę odczytać ${file[0]}: ${e.message}`);
     }
   }
 
