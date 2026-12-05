@@ -55,9 +55,11 @@ async function checkSearches() {
       const firstRun = !prevCheck;
       const items = [];
       const pages = firstRun || !pageable(portal) ? 1 : config.maxPages;
+      // portal może doklejać ogłoszenia spoza wyszukiwania (np. Adresowo: „oferty z okolicy”)
+      const belongs = ad => !portal.belongs || portal.belongs(ad, s.url);
       for (let page = 1; page <= pages; page++) {
         if (page > 1) await sleep(1500);
-        const pageItems = portal.parse(await fetchViaProxy(pageUrl(s.url, page, portal)));
+        const pageItems = portal.parse(await fetchViaProxy(pageUrl(s.url, page, portal))).filter(belongs);
         items.push(...pageItems);
         const organic = pageItems.filter(a => !a.promoted);
         // następna strona tylko wtedy, gdy na tej nie ma żadnego znanego ogłoszenia
@@ -88,6 +90,17 @@ async function checkSearches() {
         byKey.set(ad.key, ad);
         known.add(ad.key);
         if (!quiet) found.push(ad);
+      }
+      if (portal.belongs) {
+        // sprzątanie ogłoszeń zapisanych wcześniej, które nie pasują do wyszukiwania (obserwowane zostają);
+        // usuwamy w miejscu, bo `ads` to ta sama tablica, do której dopisują kolejne wyszukiwania
+        for (let k = ads.length - 1; k >= 0; k--) {
+          const a = ads[k];
+          if (a.search === s.id && !belongs(a) && !app.starred.has(a.key)) {
+            ads.splice(k, 1);
+            byKey.delete(a.key);
+          }
+        }
       }
       state.checked[s.url] = now;
       delete state.errors[s.id];

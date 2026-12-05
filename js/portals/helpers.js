@@ -20,6 +20,9 @@ export const areaLabel = n => (n ? `${String(Math.round(n * 100) / 100).replace(
 /** Portal podaje samą datę (bez godziny): ogłoszenie jest „świeże” do końca tego dnia. */
 export const endOfDay = ts => (ts ? ts + DAY - 1 : 0);
 export const textOf = el => (el?.textContent || "").replace(/\s+/g, " ").trim();
+/** „Ostrów Wielkopolski” -> „ostrow-wielkopolski” (jak w adresach portali). */
+export const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** Dokument HTML do przeszukania. DOMParser nie uruchamia skryptów i nie ładuje obrazków. */
 export const htmlDoc = html => new DOMParser().parseFromString(html, "text/html");
 
